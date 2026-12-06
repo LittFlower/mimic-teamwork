@@ -1,0 +1,2399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>强网拟态 · N1 作战室</title>
+<style>
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/static/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/static/JetBrainsMono-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+:root {
+  --bg: #09090b;
+  --panel: #111114;
+  --panel-2: #18181b;
+  --border: #27272a;
+  --border-hi: #3f3f46;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+  --accent: #3b82f6;
+  --accent-text: #93c5fd;
+  --blue-bg: rgba(59, 130, 246, 0.12);
+  --green: #22c55e;
+  --green-text: #4ade80;
+  --green-bg: rgba(34, 197, 94, 0.12);
+  --red: #ef4444;
+  --red-text: #f87171;
+  --red-bg: rgba(239, 68, 68, 0.12);
+  --amber: #eab308;
+  --amber-text: #fde047;
+  --amber-bg: rgba(234, 179, 8, 0.12);
+  --mono: "JetBrains Mono", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+[data-theme="light"] {
+  --bg: #f4f4f5;
+  --panel: #ffffff;
+  --panel-2: #f4f4f5;
+  --border: #e4e4e7;
+  --border-hi: #a1a1aa;
+  --text: #09090b;
+  --muted: #52525b;
+  --dim: #71717a;
+  --accent: #2563eb;
+  --accent-text: #1d4ed8;
+  --blue-bg: rgba(37, 99, 235, 0.09);
+  --green: #16a34a;
+  --green-text: #15803d;
+  --green-bg: rgba(22, 163, 74, 0.10);
+  --red: #dc2626;
+  --red-text: #b91c1c;
+  --red-bg: rgba(220, 38, 38, 0.10);
+  --amber: #ca8a04;
+  --amber-text: #a16207;
+  --amber-bg: rgba(202, 138, 4, 0.10);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  height: 100%; margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* Topbar (aligned with 18080) */
+.topbar {
+  height: 46px; flex: 0 0 46px; padding: 0 16px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.top-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--green); flex-shrink: 0; }
+.dot.off { background: var(--amber); }
+
+.nav { display: flex; gap: 4px; align-items: center; }
+.nav-btn {
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12.5px; white-space: nowrap;
+}
+.nav-btn:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
+.nav-btn.active { color: var(--text); background: var(--panel-2); border-color: var(--border-hi); font-weight: 600; }
+
+.top-r { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-shrink: 0; }
+.me-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 6px;
+  background: var(--blue-bg); color: var(--accent-text); border: 1px solid rgba(59,130,246,0.28);
+  font-size: 11.5px; white-space: nowrap;
+}
+.me-pill.view { background: var(--panel-2); color: var(--muted); border-color: var(--border); }
+
+/* Buttons */
+.btn {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+}
+.btn:hover { border-color: var(--border-hi); background: #222226; text-decoration: none; }
+[data-theme="light"] .btn:hover { background: #e4e4e7; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+.btn-link {
+  border: 0; background: transparent; padding: 2px 5px; color: var(--muted);
+  cursor: pointer; font-size: 12px; white-space: nowrap; flex-shrink: 0;
+}
+.btn-link:hover { color: var(--text); text-decoration: none; }
+.btn-link.accent { color: var(--accent-text); }
+.btn-link.green { color: var(--green-text); }
+.btn-link.red { color: var(--red-text); }
+
+.inp, .sel {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 8px; color: var(--text); font-size: 12px; outline: none; min-width: 0;
+}
+.sel option { background: var(--bg); color: var(--text); }
+.inp:focus, .sel:focus { border-color: var(--border-hi); }
+
+.status-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
+.status-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.sd-ok { color: var(--green-text); } .sd-ok::before { background: var(--green); }
+.sd-warn { color: var(--amber-text); } .sd-warn::before { background: var(--amber); }
+.sd-blue { color: var(--accent-text); } .sd-blue::before { background: var(--accent); }
+.sd-red { color: var(--red-text); } .sd-red::before { background: var(--red); }
+.sd-dim { color: var(--dim); } .sd-dim::before { background: var(--dim); }
+
+/* Workspace */
+.workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+
+/* Flat Hairline Sidebar */
+.sidebar {
+  width: 222px; flex: 0 0 222px; background: var(--bg); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sidebar.collapsed { display: none; }
+.side-scroll { flex: 1; overflow-y: auto; }
+.side-sec { padding: 11px 12px; border-bottom: 1px solid var(--border); }
+.side-sec:last-child { border-bottom: 0; }
+.sec-lbl {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; color: var(--dim); margin-bottom: 6px; font-weight: 600;
+}
+.sync-scores { font-size: 11.5px; color: var(--muted); line-height: 1.7; margin: 4px 0; }
+.sync-scores b { color: var(--text); font-weight: 600; }
+.remote-tip { font-size: 11px; color: var(--amber-text); margin: 4px 0 6px; }
+.sync-meta { font-size: 11px; color: var(--dim); margin-bottom: 8px; }
+
+.ch-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 7px; margin: 0 -7px; border-radius: 5px; cursor: pointer;
+  color: var(--muted); font-size: 12.5px;
+}
+.ch-item:hover { background: var(--panel-2); color: var(--text); }
+.ch-item.active { background: var(--panel-2); color: var(--text); font-weight: 600; }
+.unread-cnt { color: var(--red-text); font-size: 11px; font-weight: 600; }
+
+.m-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 3px 7px; margin: 0 -7px; border-radius: 5px; cursor: pointer; font-size: 12px;
+}
+.m-row:hover { background: var(--panel-2); }
+.m-row.active { background: var(--blue-bg); }
+.m-l { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.m-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-hi); flex-shrink: 0; }
+.m-dot.on { background: var(--green); }
+.m-cnt { font-size: 11px; color: var(--dim); }
+.m-cnt.busy { color: var(--accent-text); font-weight: 600; }
+
+.side-foot {
+  padding: 8px 12px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; font-size: 12px;
+}
+
+/* Board Pane: Clean single-layer cards grouped by track/category */
+.board-pane {
+  flex: 1.45; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border-right: 1px solid var(--border); background: var(--bg);
+}
+.board-bar {
+  padding: 9px 16px; border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.bar-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+.track-tabs { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.t-tab {
+  border: 0; background: transparent; color: var(--muted); padding: 3px 8px; border-radius: 5px;
+  cursor: pointer; font-size: 12px; white-space: nowrap;
+}
+.t-tab:hover { color: var(--text); background: var(--panel-2); }
+.t-tab.active { color: var(--text); background: var(--panel-2); font-weight: 600; }
+.t-tab span { color: var(--dim); font-size: 11px; margin-left: 3px; }
+
+.filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1 1 360px; }
+.filter-row .sel { flex: 0 0 auto; max-width: 96px; }
+.filter-row .inp { flex: 1 1 80px; min-width: 72px; }
+.stats-inline { display: flex; gap: 9px; font-size: 11.5px; color: var(--muted); white-space: nowrap; align-items: center; flex-shrink: 0; }
+.stats-inline a { color: var(--muted); cursor: pointer; }
+.stats-inline a:hover { color: var(--text); text-decoration: none; }
+.stats-inline b { color: var(--text); margin-left: 2px; }
+
+.workload-line {
+  padding: 6px 16px; border-bottom: 1px solid var(--border); font-size: 11.5px;
+  color: var(--muted); display: none; gap: 12px; flex-wrap: wrap; background: var(--panel);
+}
+.booking-line {
+  padding: 6px 16px; border-bottom: 1px solid var(--border); font-size: 11.5px;
+  color: var(--text); display: none; gap: 14px; flex-wrap: wrap; align-items: center;
+  background: var(--amber-bg);
+}
+.scene-line {
+  padding: 6px 16px; border-bottom: 1px solid var(--border); font-size: 11.5px;
+  color: var(--text); display: none; gap: 12px; flex-wrap: wrap; align-items: center;
+  background: var(--green-bg);
+}
+.agent-bar {
+  display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding-top: 4px; border-top: 1px solid var(--border);
+}
+.agent-pills { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.agent-pill {
+  border: 1px solid var(--border); background: transparent; color: var(--muted);
+  padding: 2px 8px; border-radius: 5px; cursor: pointer; font-size: 11.5px; white-space: nowrap;
+}
+.agent-pill:hover { color: var(--text); border-color: var(--border-hi); }
+.agent-pill.active { color: var(--text); background: var(--panel-2); border-color: var(--border-hi); font-weight: 600; }
+.agent-pill span { color: var(--dim); margin-left: 3px; font-size: 11px; }
+.sc-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sc-item b { cursor: pointer; }
+.sc-item b:hover { text-decoration: underline; }
+.bk-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.bk-item:hover { text-decoration: underline; }
+.wl-item { cursor: pointer; }
+.wl-item:hover { text-decoration: underline; }
+
+.board-scroll { flex: 1; overflow-y: auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 18px; }
+
+.ch-group { display: flex; flex-direction: column; gap: 9px; }
+.grp-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  padding-bottom: 5px; border-bottom: 1px solid var(--border);
+}
+.grp-head span.cnt { font-weight: 400; color: var(--dim); font-size: 11.5px; }
+
+/* Lightweight single-layer challenge cards (18080 #111114 style, NO nested boxes) */
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 10px;
+}
+.ch-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+  transition: border-color 0.15s, opacity 0.15s; min-width: 0; overflow: hidden;
+}
+.ch-card:hover { border-color: var(--border-hi); }
+.ch-card.is-solved { border-color: rgba(34, 197, 94, 0.35); }
+.ch-card.is-scored { border-color: rgba(45, 212, 191, 0.42); }
+.ch-card.is-stuck { border-color: rgba(239, 68, 68, 0.4); }
+.ch-card.is-booked { border-color: rgba(234, 179, 8, 0.48); }
+.ch-card.is-active-slot { border-color: rgba(34, 197, 94, 0.55); }
+.ch-card.is-scene-err { border-color: rgba(239, 68, 68, 0.5); }
+.ch-card.is-locked { opacity: 0.78; }
+.ch-card.is-locked:hover { opacity: 1; }
+.c-book.err { border-left-color: var(--red); color: var(--red-text); }
+.c-addr-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.d-addr-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel);
+  font-size: 12px;
+}
+
+.c-book {
+  font-size: 11.5px; border-left: 2px solid var(--border-hi); padding-left: 7px;
+  line-height: 1.45; color: var(--muted); cursor: pointer;
+}
+.c-book.queued { border-left-color: var(--amber); color: var(--amber-text); }
+.c-book.active { border-left-color: var(--green); color: var(--green-text); }
+.c-book.can-apply { border-left-color: var(--accent); color: var(--accent-text); }
+.c-hist { font-size: 11px; color: var(--dim); }
+
+.c-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.c-title-box { min-width: 0; flex: 1; }
+.c-title { font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer; word-break: break-word; line-height: 1.35; }
+.c-title:hover { color: var(--accent-text); }
+.c-score { font-size: 11.5px; color: var(--amber-text); font-weight: 500; margin-left: 6px; white-space: nowrap; }
+.c-earned { font-size: 11.5px; color: var(--green-text); font-weight: 600; margin-left: 6px; white-space: nowrap; }
+.mode-tag {
+  display: inline-block; font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 4px;
+  margin-right: 5px; vertical-align: 1px; letter-spacing: 0.2px;
+}
+.mode-ctf { background: var(--blue-bg); color: var(--accent-text); border: 1px solid rgba(59,130,246,0.28); }
+.mode-rw { background: rgba(168,85,247,0.14); color: #c084fc; border: 1px solid rgba(168,85,247,0.32); }
+[data-theme="light"] .mode-rw { background: rgba(147,51,234,0.10); color: #7e22ce; border-color: rgba(147,51,234,0.28); }
+.c-rep-bar {
+  font-size: 11.5px; border-left: 2px solid var(--green); padding-left: 7px;
+  line-height: 1.45; color: var(--muted); cursor: pointer;
+}
+.c-rep-bar.pending { border-left-color: var(--amber); }
+.c-rep-bar.rejected { border-left-color: var(--red); }
+.c-find-bar {
+  font-size: 11.5px; border-left: 2px solid #a855f7; padding-left: 7px;
+  line-height: 1.45; color: var(--muted); cursor: pointer;
+}
+.rep-row {
+  padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; font-size: 12px;
+}
+.rep-row:last-child { border-bottom: 0; }
+.rep-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rep-comment {
+  font-size: 11.5px; color: var(--amber-text); border-left: 2px solid var(--amber);
+  padding-left: 7px; line-height: 1.45; word-break: break-word;
+}
+.f-add-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.f-item {
+  padding: 6px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; font-size: 12px;
+}
+.f-item:last-child { border-bottom: 0; }
+.f-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.f-main { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; flex-wrap: wrap; }
+.sev-pill {
+  font-size: 10.5px; font-weight: 600; padding: 0 5px; border-radius: 4px; white-space: nowrap;
+}
+.sev-high, .sev-l3 { background: var(--red-bg); color: var(--red-text); border: 1px solid rgba(239,68,68,0.3); }
+.sev-medium, .sev-l2 { background: var(--amber-bg); color: var(--amber-text); border: 1px solid rgba(234,179,8,0.3); }
+.sev-low, .sev-l1 { background: var(--blue-bg); color: var(--accent-text); border: 1px solid rgba(59,130,246,0.3); }
+.sev-info { background: var(--green-bg); color: var(--green-text); border: 1px solid rgba(34,197,94,0.3); }
+
+.c-meta {
+  display: flex; align-items: center; gap: 2px 10px; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--dim); min-width: 0;
+}
+.c-meta > span, .c-meta > a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-att {
+  display: block; font-size: 11.5px; color: var(--accent-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+}
+.c-desc {
+  font-size: 11.5px; color: var(--muted); line-height: 1.45; cursor: pointer;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.c-note {
+  font-size: 11.5px; color: var(--text); border-left: 2px solid var(--border-hi);
+  padding-left: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.c-flag {
+  font-size: 11.5px; color: var(--green-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.c-foot {
+  margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.c-assignees { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.a-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+.a-rm { border: 0; background: none; color: var(--dim); cursor: pointer; padding: 0; font-size: 12px; line-height: 1; }
+.a-rm:hover { color: var(--red-text); }
+.c-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.st-sel {
+  background: transparent; border: 0; padding: 2px 2px; cursor: pointer;
+  font-size: 11.5px; font-weight: 500; outline: none;
+}
+.st-sel option { background: var(--bg); color: var(--text); }
+.st-todo { color: var(--dim); }
+.st-doing { color: var(--accent-text); }
+.st-stuck { color: var(--red-text); }
+.st-ready { color: var(--amber-text); }
+.st-scored { color: #2dd4bf; }
+[data-theme="light"] .st-scored { color: #0f766e; }
+.st-solved { color: var(--green-text); }
+
+/* Guide Pane */
+.guide-pane { flex: 1; overflow-y: auto; padding: 18px 24px 48px; display: none; }
+.guide-wrap { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.g-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.g-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.g-block h3 {
+  margin: 0 0 8px; font-size: 13.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.g-tbl { width: 100%; border-collapse: collapse; font-size: 12px; border-top: 1px solid var(--border); }
+.g-tbl th, .g-tbl td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.g-tbl th { color: var(--dim); font-weight: 500; background: var(--panel); white-space: nowrap; }
+.g-note-bar {
+  padding: 9px 13px; border-left: 2px solid var(--amber); background: var(--amber-bg);
+  color: var(--amber-text); font-size: 12px; line-height: 1.6;
+}
+
+/* Chat Pane */
+.chat-pane {
+  flex: 0.9; min-width: 310px; max-width: 480px;
+  display: flex; flex-direction: column; overflow: hidden; position: relative; background: var(--bg);
+}
+.workspace.mode-chat .chat-pane { max-width: none; flex: 1; }
+.chat-pane.drag-over::after {
+  content: "松开上传文件到当前频道";
+  position: absolute; inset: 0; background: rgba(9, 9, 11, 0.85); color: var(--accent-text);
+  font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--accent); z-index: 20; pointer-events: none;
+}
+.chat-head {
+  height: 41px; flex: 0 0 41px; padding: 0 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.chat-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.chat-title strong { white-space: nowrap; flex-shrink: 0; font-size: 13px; }
+.chat-topic { font-size: 11.5px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; min-width: 0; }
+
+.pinned-bar {
+  border-bottom: 1px solid var(--border); padding: 6px 14px; font-size: 12px;
+  display: none; flex-direction: column; gap: 4px; background: var(--panel); max-height: 120px; overflow-y: auto;
+}
+.pinned-bar.open { display: flex; }
+.pin-row { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; color: var(--muted); }
+.pin-row:hover { color: var(--text); }
+
+.msg-list { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; }
+.sys-msg {
+  font-size: 11px; color: var(--dim); padding: 2px 4px; text-align: left;
+  opacity: 0.9; line-height: 1.45;
+}
+.sys-msg.clickable { cursor: pointer; }
+.sys-msg.clickable:hover { color: var(--muted); opacity: 1; }
+
+.msg-row { position: relative; padding: 5px 7px; border-radius: 6px; }
+.msg-row:hover { background: var(--panel); }
+.msg-row.grouped { padding-top: 1px; padding-bottom: 2px; }
+.msg-row.mention-me { border-left: 2px solid var(--accent); padding-left: 8px; background: var(--blue-bg); }
+.msg-row.flash { animation: flashBg 1.4s ease; }
+@keyframes flashBg { 0% { background: rgba(59,130,246,0.28); } 100% { background: transparent; } }
+
+.msg-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 1px; font-size: 12px; }
+.msg-sender { font-weight: 600; }
+.msg-meta { font-size: 11px; color: var(--dim); }
+.reply-quote {
+  font-size: 11.5px; color: var(--dim); border-left: 2px solid var(--border-hi);
+  padding-left: 7px; margin: 2px 0 3px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ch-ref { font-size: 11px; color: var(--accent-text); cursor: pointer; margin-bottom: 2px; display: inline-block; }
+.msg-body { word-break: break-word; white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
+.msg-body code.ic { font-size: 12px; background: var(--panel-2); padding: 0 4px; border-radius: 3px; color: var(--accent-text); }
+.code-blk { margin: 5px 0; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); overflow: hidden; }
+.code-top { display: flex; justify-content: space-between; align-items: center; padding: 2px 8px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--dim); }
+.code-blk pre { margin: 0; padding: 8px 10px; overflow-x: auto; font-size: 12px; }
+.mention { color: var(--accent-text); font-weight: 600; }
+
+.att-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+.att-img { max-width: 260px; max-height: 210px; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; display: block; }
+.att-file { font-size: 12px; color: var(--accent-text); padding: 3px 8px; border: 1px solid var(--border); border-radius: 5px; }
+
+.msg-ops {
+  position: absolute; right: 6px; top: 2px; display: none; gap: 4px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 4px;
+}
+.msg-row:hover .msg-ops { display: flex; }
+
+.typing-bar { height: 18px; padding: 0 14px; font-size: 11px; color: var(--dim); }
+.composer { padding: 8px 12px 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.reply-bar { display: none; justify-content: space-between; font-size: 11.5px; color: var(--muted); border-left: 2px solid var(--accent); padding-left: 7px; }
+.reply-bar.show { display: flex; }
+.pending-atts { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-att { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; }
+.p-att img { width: 22px; height: 22px; object-fit: cover; border-radius: 2px; }
+.comp-row { display: flex; align-items: center; gap: 6px; }
+.comp-ta {
+  flex: 1; background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 10px; resize: none; outline: none; max-height: 140px; min-height: 34px;
+  font-size: 12.5px; line-height: 1.45; overflow-y: auto;
+}
+.comp-ta:focus { border-color: var(--border-hi); }
+
+/* View Modes */
+.workspace.mode-board .chat-pane { display: none; }
+.workspace.mode-board .board-pane { border-right: 0; }
+.workspace.mode-chat .board-pane { display: none; }
+.workspace.mode-guide .board-pane, .workspace.mode-guide .chat-pane { display: none; }
+.workspace.mode-guide .guide-pane { display: block; }
+
+/* Modals & Drawer */
+.backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none;
+  align-items: center; justify-content: center; z-index: 100; padding: 16px;
+}
+.backdrop.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border-hi); border-radius: 8px;
+  width: 100%; max-width: 460px; display: flex; flex-direction: column; max-height: 90vh;
+}
+.m-head { padding: 11px 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.m-body { padding: 14px 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+.m-foot { padding: 10px 15px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11.5px; color: var(--muted); }
+.field .inp, .field .sel, .field textarea { width: 100%; padding: 6px 9px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; outline: none; }
+.field textarea:focus { border-color: var(--border-hi); }
+.kaptcha-img { height: 38px; min-width: 110px; border-radius: 5px; border: 1px solid var(--border-hi); background: #fff; cursor: pointer; }
+
+.drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.58); display: none; justify-content: flex-end; z-index: 95; }
+.drawer-bg.open { display: flex; }
+.drawer {
+  width: 540px; max-width: 96vw; height: 100%; background: var(--bg);
+  border-left: 1px solid var(--border-hi); display: flex; flex-direction: column;
+}
+.d-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+.d-sec { padding-bottom: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.d-desc { font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; color: var(--muted); }
+.pick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-btn {
+  padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border); background: transparent;
+  cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; color: var(--muted);
+}
+.pick-btn.on { border-color: var(--accent); background: var(--blue-bg); color: var(--text); font-weight: 600; }
+
+.lightbox { position: fixed; inset: 0; background: rgba(9,9,11,0.92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 120; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 92vw; max-height: 82vh; border-radius: 6px; border: 1px solid var(--border); }
+
+.toast-wrap { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 200; }
+.toast { background: var(--panel); border: 1px solid var(--border-hi); border-left: 3px solid var(--accent); padding: 7px 12px; border-radius: 6px; font-size: 12px; max-width: 340px; }
+.toast.err { border-left-color: var(--red); }
+.toast.ok { border-left-color: var(--green); }
+
+@media (max-width: 980px) {
+  .sidebar { width: 196px; flex: 0 0 196px; }
+  .workspace.mode-split .chat-pane { display: none; }
+}
+@media (max-width: 680px) {
+  .sidebar { display: none; }
+  .sidebar.mobile-open { display: flex; position: fixed; left: 0; top: 46px; bottom: 0; z-index: 80; width: 240px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="top-l">
+      <button class="btn-link" id="btnMenu" title="侧栏">☰</button>
+      <div class="brand"><span class="dot off" id="sseDot"></span><span>强网拟态 · N1 作战室</span></div>
+      <nav class="nav" id="viewTabs">
+        <button class="nav-btn active" data-mode="split">分屏</button>
+        <button class="nav-btn" data-mode="board">赛题</button>
+        <button class="nav-btn" data-mode="chat">聊天</button>
+        <button class="nav-btn" data-mode="guide">赛事手册</button>
+        <a class="nav-btn" href="http://100.64.233.254:18080/" target="_blank" rel="noopener">N1内网 ↗</a>
+      </nav>
+    </div>
+    <div class="top-r">
+      <button class="btn-link" id="btnOpenSearch" title="⌘K">搜索</button>
+      <span class="me-pill" id="mePill">...</span>
+      <button class="btn-link" id="btnSound">音</button>
+      <button class="btn-link" id="btnTheme">暗</button>
+    </div>
+  </header>
+
+  <div class="workspace mode-split" id="workspace">
+    <!-- Flat Hairline Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="side-scroll">
+        <div class="side-sec">
+          <div class="sec-lbl">
+            <span id="teamLabel">赛场同步</span>
+            <span class="status-dot sd-warn" id="syncBadge">未连</span>
+          </div>
+          <div class="sync-scores" id="syncScores">基站 - · UDM - · UPF -<br>天地 - · 车 - · 机 - · 门户 -</div>
+          <div class="remote-tip">remote 同学使用账号1登陆</div>
+          <div class="sync-meta" id="syncMeta">未同步</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-primary" style="flex:1" id="btnOpenLogin">连接平台</button>
+            <button class="btn" id="btnSyncNow">同步</button>
+          </div>
+        </div>
+
+        <div class="side-sec">
+          <div class="sec-lbl"><span>频道</span><button class="btn-link" id="btnNewChannel">+新建</button></div>
+          <div id="channelList"></div>
+        </div>
+
+        <div class="side-sec">
+          <div class="sec-lbl"><span>线下</span><span id="onsiteCnt">0/4</span></div>
+          <div id="onsiteMembers"></div>
+        </div>
+
+        <div class="side-sec">
+          <div class="sec-lbl"><span>线上 (remote)</span><span id="onlineCnt">0/5</span></div>
+          <div id="onlineMembers"></div>
+        </div>
+      </div>
+
+      <div class="side-foot">
+        <button class="btn-link" id="btnCopyUrl">复制地址</button>
+        <a class="btn-link accent" href="http://10.60.10.20/page/ct/contest/mimic/ContestPage?current=wb" target="_blank" rel="noopener" title="remote 同学使用账号1登陆">赛场平台 ↗</a>
+      </div>
+    </aside>
+
+    <!-- Board Pane (Lightweight Single-Layer Grouped Cards) -->
+    <section class="board-pane">
+      <div class="board-bar">
+        <div class="bar-row">
+          <div class="track-tabs" id="trackTabs"></div>
+          <button class="btn btn-primary" id="btnAddChallenge">+ 加题</button>
+        </div>
+        <div class="bar-row">
+          <div class="filter-row">
+            <select class="sel" id="filterMode">
+              <option value="">赛制</option>
+              <option value="ctf">CTF</option>
+              <option value="realworld">RealWorld</option>
+            </select>
+            <select class="sel" id="filterCategory"><option value="">分类</option></select>
+            <select class="sel" id="filterStatus">
+              <option value="">状态</option>
+              <option value="todo">待认领</option>
+              <option value="doing">攻关/挖掘中</option>
+              <option value="stuck">卡住求助</option>
+              <option value="ready">待提交</option>
+              <option value="scored">已得分·继续</option>
+              <option value="solved">已解/已封顶</option>
+            </select>
+            <select class="sel" id="filterAssignee">
+              <option value="">成员</option>
+              <option value="__mine__">只看我的</option>
+              <option value="__unclaimed__">无人认领</option>
+            </select>
+            <input class="inp" id="filterQuery" placeholder="搜题名 / IP / 备注">
+          </div>
+          <div class="stats-inline" id="kpiStrip"></div>
+        </div>
+        <div class="agent-bar" id="agentBar">
+          <div class="agent-pills" id="agentPills"></div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <select class="sel" id="agentSort">
+              <option value="smart">默认排序 (运行→未解易→已解)</option>
+              <option value="solves_desc">全网解出 多→少</option>
+              <option value="solves_asc">全网解出 少→多</option>
+              <option value="score_desc">分值 高→低</option>
+              <option value="name">名称 A→Z</option>
+            </select>
+            <button class="btn" id="btnSyncAgent">刷新靶场</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="workload-line" id="workloadBar"></div>
+      <div class="booking-line" id="bookingBar"></div>
+      <div class="scene-line" id="sceneBar"></div>
+      <div class="board-scroll" id="boardGroups"></div>
+    </section>
+
+    <!-- Guide Pane -->
+    <section class="guide-pane" id="guidePane">
+      <div class="guide-wrap" id="guideContent"></div>
+    </section>
+
+    <!-- Chat Pane -->
+    <section class="chat-pane" id="chatPane">
+      <div class="chat-head">
+        <div class="chat-title">
+          <strong id="curChName"># 综合大厅</strong>
+          <span class="chat-topic" id="curChTopic" title="点击修改公告"></span>
+        </div>
+        <button class="btn-link" id="btnTogglePins">置顶 (<span id="pinCnt">0</span>)</button>
+      </div>
+      <div class="pinned-bar" id="pinnedBar"></div>
+      <div class="msg-list" id="msgList"></div>
+      <div class="typing-bar" id="typingBar"></div>
+      <div class="composer">
+        <div class="reply-bar" id="replyBanner">
+          <span id="replyBannerText"></span>
+          <button class="btn-link" id="btnCancelReply">✕</button>
+        </div>
+        <div class="pending-atts" id="pendingAtts"></div>
+        <div class="comp-row">
+          <input type="file" id="fileInput" multiple style="display:none">
+          <button class="btn-link" id="btnPickFile" title="上传文件 / 支持直接粘贴截图或拖入">附件</button>
+          <button class="btn-link" id="btnInsertCode" title="插入代码块">&lt;/&gt;</button>
+          <textarea class="comp-ta" id="msgInput" rows="1" placeholder="发消息，Cmd/Ctrl+V 粘截图"></textarea>
+          <button class="btn btn-primary" id="btnSend">发送</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal: Contest Login -->
+<div class="backdrop" id="modalContest">
+  <div class="modal">
+    <div class="m-head">
+      <span>连接赛场平台（10.60.10.20）</span>
+      <button class="btn-link" onclick="closeModal('modalContest')">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="g-note-bar"><b>登陆提示：remote 同学使用账号1登陆</b></div>
+      <div style="display:flex;gap:10px;border-bottom:1px solid var(--border);padding-bottom:6px">
+        <button class="t-tab active" data-ltab="kaptcha" onclick="switchLoginTab('kaptcha')">图形验证码登录</button>
+        <button class="t-tab" data-ltab="token" onclick="switchLoginTab('token')">粘贴 cr_jwttoken</button>
+        <button class="t-tab" data-ltab="agent" onclick="switchLoginTab('agent')">动态靶场 Token</button>
+      </div>
+      <div id="loginTabKaptcha" style="display:flex;flex-direction:column;gap:10px">
+        <div class="field"><label>平台账号</label><input class="inp" id="loginUser"></div>
+        <div class="field"><label>平台密码 <span id="pwdHint" style="color:var(--green-text)"></span></label><input class="inp" id="loginPass" type="password" placeholder="已预置默认密码，留空即用"></div>
+        <div class="field">
+          <label>图形验证码（点击图片刷新）</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="inp" id="loginCode" placeholder="输入验证码" autocomplete="off" style="flex:1">
+            <img class="kaptcha-img" id="kaptchaImg" alt="验证码">
+          </div>
+        </div>
+        <div id="loginErr" style="color:var(--red-text);font-size:12px;display:none"></div>
+      </div>
+      <div id="loginTabToken" style="display:none;flex-direction:column;gap:10px">
+        <div class="field"><label>cr_jwttoken</label><textarea id="tokenInput" rows="4" placeholder="从 10.60.10.20 Cookie 复制 cr_jwttoken…"></textarea></div>
+        <div id="tokenErr" style="color:var(--red-text);font-size:12px;display:none"></div>
+      </div>
+      <div id="loginTabAgent" style="display:none;flex-direction:column;gap:10px">
+        <div id="agentTokenStatus" style="font-size:12px;color:var(--muted)"></div>
+        <div class="field"><label>动态靶场 Agent Token（172.29.110.202 Bearer Token）</label><input class="inp" id="agentTokenInput" placeholder="粘贴队伍 Agent Token（不含 Bearer 前缀也可）"></div>
+        <div id="agentTokenErr" style="color:var(--red-text);font-size:12px;display:none"></div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn" onclick="closeModal('modalContest')">取消</button>
+      <button class="btn btn-primary" id="btnSubmitContestAuth">登录并同步</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Challenge -->
+<div class="backdrop" id="modalAddCh">
+  <div class="modal">
+    <div class="m-head"><span>添加题目</span><button class="btn-link" onclick="closeModal('modalAddCh')">✕</button></div>
+    <div class="m-body">
+      <div class="field"><label>题目名称 *</label><input class="inp" id="addChName" placeholder="例如：智能体动态靶场-题1"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div class="field">
+          <label>赛制</label>
+          <select class="sel" id="addChMode">
+            <option value="ctf">CTF (Flag)</option>
+            <option value="realworld">RealWorld (报告)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>赛道</label>
+          <select class="sel" id="addChTrack">
+            <option value="wb">Pre6G小基站</option><option value="bb-net">天地一体</option>
+            <option value="bb-gen">生成式安全</option><option value="wbc">内生安全AI</option>
+            <option value="wbc-agent">动态靶场</option>
+            <option value="bb-iov">智能网联车</option><option value="bb-uav">低空无人机</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="field"><label>分类</label><input class="inp" id="addChCat" value="6G-基站"></div>
+      </div>
+      <div class="field"><label>靶机 IP / 入口</label><input class="inp" id="addChTarget" placeholder="可选"></div>
+      <div class="field"><label>初始备注</label><textarea id="addChNote" rows="2"></textarea></div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><input type="checkbox" id="addChClaimMe" checked> 创建后由我认领</label>
+    </div>
+    <div class="m-foot">
+      <button class="btn" onclick="closeModal('modalAddCh')">取消</button>
+      <button class="btn btn-primary" id="btnSaveNewCh">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: New Channel -->
+<div class="backdrop" id="modalNewCh">
+  <div class="modal" style="max-width:380px">
+    <div class="m-head"><span>新建频道</span><button class="btn-link" onclick="closeModal('modalNewCh')">✕</button></div>
+    <div class="m-body">
+      <div class="field"><label>频道名 *</label><input class="inp" id="newChName"></div>
+      <div class="field"><label>公告</label><input class="inp" id="newChTopic"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn" onclick="closeModal('modalNewCh')">取消</button>
+      <button class="btn btn-primary" id="btnCreateChannel">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Search -->
+<div class="backdrop" id="modalSearch">
+  <div class="modal" style="max-width:580px">
+    <div class="m-head"><span>搜索聊天记录</span><button class="btn-link" onclick="closeModal('modalSearch')">✕</button></div>
+    <div class="m-body">
+      <div style="display:flex;gap:8px">
+        <input class="inp" id="searchInput" placeholder="关键词 / 文件名 / 成员…" style="flex:1">
+        <button class="btn btn-primary" id="btnDoSearch">搜索</button>
+      </div>
+      <div id="searchResults" style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer: Challenge Details -->
+<div class="drawer-bg" id="drawerBackdrop">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div class="m-head">
+      <span id="drawerTitle">题目详情</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn-link red" id="btnDeleteCh" style="display:none">删除</button>
+        <button class="btn-link" id="btnCloseDrawer">✕</button>
+      </div>
+    </div>
+    <div class="d-body">
+      <div id="drawerMeta" style="font-size:12px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center"></div>
+
+      <div class="d-sec" id="drawerBookingBox" style="display:none">
+        <span style="font-size:11.5px;color:var(--dim);font-weight:600">设备申请 / 预约状态</span>
+        <div id="drawerBookingBody" style="font-size:12px;line-height:1.6"></div>
+      </div>
+
+      <div class="d-sec" id="drawerSceneBox" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;color:var(--dim);font-weight:600">动态靶场实例控制（全队同时最多运行 2 个环境）</span>
+          <div id="drawerSceneBtns" style="display:flex;gap:6px"></div>
+        </div>
+        <div id="drawerSceneBody" style="font-size:12px;line-height:1.6;display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+
+      <div class="d-sec" id="drawerReportsBox" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;color:var(--dim);font-weight:600">平台提交记录 &amp; 裁判评审</span>
+          <span id="drawerReportsSummary" style="font-size:11.5px;color:var(--muted)"></span>
+        </div>
+        <div id="drawerReportsBody" style="max-height:220px;overflow-y:auto"></div>
+      </div>
+
+      <div class="d-sec" id="drawerFindingsBox" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;color:var(--dim);font-weight:600">漏洞线索 / 报告条目（多人防撞洞）</span>
+          <span id="drawerFindingsCnt" style="font-size:11.5px;color:var(--muted)">0 条</span>
+        </div>
+        <div class="f-add-row">
+          <select class="sel" id="fNewSev" style="width:82px"></select>
+          <input class="inp" id="fNewTitle" placeholder="漏洞标题 / 接口 / 根因位置…" style="flex:1;min-width:140px">
+          <select class="sel" id="fNewOwner" style="width:88px"></select>
+          <button class="btn btn-primary" id="btnAddFinding">+登记</button>
+        </div>
+        <input class="inp" id="fNewDetail" placeholder="可选：复现要点 / 判重备注 / Payload 位置">
+        <div id="drawerFindingsList" style="max-height:220px;overflow-y:auto"></div>
+      </div>
+
+      <div class="d-sec" id="drawerPlatBox" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;color:var(--dim);font-weight:600">平台题面</span>
+          <a class="btn-link accent" id="drawerAttBtn" href="#" style="display:none">下载附件</a>
+        </div>
+        <div class="d-desc" id="drawerPlatDesc"></div>
+      </div>
+
+      <div class="d-sec">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div class="field">
+            <label>赛制</label>
+            <select class="sel" id="dMode">
+              <option value="ctf">CTF</option>
+              <option value="realworld">RealWorld</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>进度状态</label>
+            <select class="sel" id="dStatus">
+              <option value="todo">待认领</option><option value="doing">攻关中</option>
+              <option value="stuck">卡住求助</option><option value="ready">待提交</option>
+              <option value="scored">已得分·继续</option><option value="solved">已解出</option>
+            </select>
+          </div>
+          <div class="field"><label>分类</label><input class="inp" id="dCategory"></div>
+        </div>
+        <div class="field">
+          <label>谁在做（点击切换，支持多人）</label>
+          <div class="pick-row" id="dAssigneePicker"></div>
+        </div>
+        <div class="field">
+          <label>靶机 IP / 入口</label>
+          <div style="display:flex;gap:6px"><input class="inp" id="dTarget" style="flex:1"><a class="btn" id="btnOpenTarget" href="#" target="_blank" rel="noopener" style="display:none">打开↗</a><button class="btn" id="btnCopyTarget">复制</button></div>
+        </div>
+        <div class="field"><label>进展笔记 / 卡点</label><textarea id="dNote" rows="3"></textarea></div>
+        <div class="field">
+          <label>Flag / 凭据</label>
+          <div style="display:flex;gap:6px">
+            <input class="inp" id="dFlag" style="flex:1">
+            <button class="btn btn-primary" id="btnSubmitAgentFlag" style="display:none">提交到靶场</button>
+            <button class="btn" id="btnCopyFlag">复制</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" id="btnSaveDrawer">保存</button></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="sec-lbl" style="margin:0"><span>本题讨论</span><span id="dCommentCnt">0</span></div>
+        <div id="dCommentList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto"></div>
+        <div class="pending-atts" id="dPendingAtts"></div>
+        <div class="comp-row">
+          <input type="file" id="dFileInput" multiple style="display:none">
+          <button class="btn-link" id="btnDPickFile">附件</button>
+          <textarea class="comp-ta" id="dCommentInput" rows="1" placeholder="同步进度，Cmd/Ctrl+V 粘截图"></textarea>
+          <button class="btn btn-primary" id="btnSendDComment">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="" onclick="event.stopPropagation()">
+  <div style="display:flex;gap:10px" onclick="event.stopPropagation()">
+    <a class="btn btn-primary" id="lightboxDownload" href="#" download>下载原图</a>
+    <button class="btn" onclick="closeLightbox()">关闭</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const STATUS_LABELS = { todo: "待认领", doing: "攻关中", stuck: "卡住求助", ready: "待提交", scored: "已得分·继续", solved: "已解出" };
+const RW_STATUS_LABELS = { todo: "待认领", doing: "挖掘中", stuck: "卡住求助", ready: "待交报告", scored: "已得分·继续", solved: "已封顶·收工" };
+const CTF_STATUS_KEYS = ["todo", "doing", "stuck", "ready", "solved"];
+const RW_STATUS_KEYS = ["todo", "doing", "stuck", "ready", "scored", "solved"];
+const FINDING_SEVS = [
+  ["high", "高危"], ["medium", "中危"], ["low", "低危"],
+  ["l3", "L3"], ["l2", "L2"], ["l1", "L1"], ["info", "其他/Flag"],
+];
+const FINDING_SEV_MAP = Object.fromEntries(FINDING_SEVS);
+const FINDING_STATUSES = [
+  ["lead", "线索"], ["poc", "复现中"], ["writing", "写报告"],
+  ["submitted", "已交待审"], ["scored", "已得分"], ["rejected", "判重/驳回"],
+];
+const FINDING_STATUS_MAP = Object.fromEntries(FINDING_STATUSES);
+const statusMapFor = mode => mode === "realworld" ? RW_STATUS_LABELS : STATUS_LABELS;
+const statusKeysFor = mode => mode === "realworld" ? RW_STATUS_KEYS : CTF_STATUS_KEYS;
+
+const TRACKS = [
+  ["", "全部"], ["wb", "Pre6G"], ["bb-net", "天地一体"], ["bb-gen", "生成式"],
+  ["wbc", "内生AI"], ["wbc-agent", "动态靶场"], ["bb-iov", "车联网"], ["bb-uav", "无人机"],
+];
+
+const state = {
+  me: null, members: [], memberMap: {}, online: new Set(),
+  channels: [], currentChannel: "general", messages: {}, pinned: {}, unread: {},
+  challenges: [], sync: {}, guide: null,
+  viewMode: localStorage.getItem("qwnt_view") || "split",
+  theme: localStorage.getItem("qwnt_theme") || "dark",
+  sound: localStorage.getItem("qwnt_sound") !== "0",
+  filterTrack: "", filterMode: "", filterCat: "", filterStatus: "", filterAssignee: "", filterQuery: "",
+  agentFilter: "all", agentSort: "smart",
+  replyTo: null, pendingAtts: [], drawerChId: null, drawerAssignees: [], drawerAtts: [], drawerFindings: [], drawerDirty: false,
+  typingMap: {}, loginTab: "kaptcha", kaptchaId: "", sse: null, lastTypingSent: 0, audioCtx: null,
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmtSize = b => b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(1) + " KB" : (b/1048576).toFixed(2) + " MB";
+const fmtTime = ts => new Date(ts * 1000).toTimeString().slice(0, 8);
+const fmtFull = ts => { const d = new Date(ts * 1000); return `${d.getMonth()+1}/${d.getDate()} ${d.toTimeString().slice(0,8)}`; };
+function fmtSlot(sTs, eTs) {
+  if (!sTs) return "";
+  const d = new Date(sTs * 1000), now = new Date();
+  const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  const hm = x => new Date(x * 1000).toTimeString().slice(0, 5);
+  const head = sameDay ? hm(sTs) : `${d.getMonth()+1}/${d.getDate()} ${hm(sTs)}`;
+  return eTs ? `${head}-${hm(eTs)}` : head;
+}
+function fmtCountdown(ts, mode) {
+  if (!ts) return "";
+  const mins = Math.ceil((ts - Date.now() / 1000) / 60);
+  if (mins <= 0) return mode === "start" ? "即将开始" : "即将结束";
+  const h = Math.floor(mins / 60), m = mins % 60;
+  const dur = h ? `${h}小时${m ? m + "分" : ""}` : `${m}分`;
+  return mode === "start" ? `${dur}后开始` : `剩${dur}`;
+}
+function bookingDotClass(b, fallback) {
+  if (!b || !b.state) return fallback;
+  if (b.state === "active") return "sd-ok";
+  if (b.state === "queued") return "sd-warn";
+  if (b.state === "can_apply" || b.state === "open") return "sd-blue";
+  return "sd-dim";
+}
+function renderBookingBar() {
+  const entries = [];
+  const bs = state.sync.base_station_booking;
+  if (bs && ["active", "queued", "resetting"].includes(bs.state)) {
+    const firstBs = state.challenges.find(c => c.category === "6G-基站");
+    entries.push({ name: "6G-基站", b: bs, click: firstBs ? `openDrawer(${firstBs.id})` : `setTrack('wb')` });
+  }
+  for (const c of state.challenges) {
+    if (c.booking && ["active", "queued", "resetting"].includes(c.booking.state)) {
+      entries.push({ name: c.name, b: c.booking, click: `openDrawer(${c.id})` });
+    }
+  }
+  const bar = $("bookingBar");
+  if (!entries.length) { bar.style.display = "none"; bar.innerHTML = ""; return; }
+  bar.style.display = "flex";
+  bar.innerHTML = `<span style="color:var(--amber-text);font-weight:600">设备预约</span>` + entries.map(({ name, b, click }) => {
+    const slot = fmtSlot(b.scheduled_start, b.challenge_end);
+    const cd = b.state === "queued" ? fmtCountdown(b.scheduled_start, "start")
+      : b.state === "active" ? fmtCountdown(b.challenge_end, "end") : "";
+    const pos = b.queue_position ? `#${b.queue_position}` : "";
+    return `<span class="bk-item" onclick="${click}">
+      <span class="status-dot ${bookingDotClass(b, "sd-warn")}">${esc(b.label)}</span>
+      <b>${esc(name)}</b>
+      ${slot ? `<span>${esc(slot)}</span>` : ""}
+      ${pos ? `<span style="color:var(--muted)">${esc(pos)}</span>` : ""}
+      ${cd ? `<span style="color:${b.state === "active" ? "var(--green-text)" : "var(--amber-text)"}">(${esc(cd)})</span>` : ""}
+    </span>`;
+  }).join("");
+}
+
+function fmtSceneAddr(a) {
+  if (!a || !a.access_ip) return "";
+  const p = String(a.protocol || "").toLowerCase();
+  const port = a.access_port;
+  if (p === "http" || p === "https") return port ? `${p}://${a.access_ip}:${port}` : `${p}://${a.access_ip}`;
+  if (p === "nc") return port ? `nc ${a.access_ip} ${port}` : `nc ${a.access_ip}`;
+  if (p === "ssh") return port ? `ssh -p ${port} ${a.access_ip}` : `ssh ${a.access_ip}`;
+  if (p) return port ? `${p}://${a.access_ip}:${port}` : `${p}://${a.access_ip}`;
+  return port ? `${a.access_ip}:${port}` : a.access_ip;
+}
+function sceneDotClass(st, solved) {
+  if (st === 1) return solved ? "sd-warn" : "sd-ok";
+  if (st === 0 || st === 2) return "sd-warn";
+  if (st === 20) return "sd-red";
+  return solved ? "sd-ok" : "sd-dim";
+}
+function renderSceneBar() {
+  const active = state.challenges.filter(c => c.scene && [0, 1, 2, 20].includes(c.scene.status));
+  const bar = $("sceneBar");
+  if (!active.length) { bar.style.display = "none"; bar.innerHTML = ""; return; }
+  const runCnt = active.filter(c => c.scene.status === 1).length;
+  bar.style.display = "flex";
+  bar.innerHTML = `<span style="color:var(--green-text);font-weight:600;cursor:pointer" onclick="setTrack('wbc-agent')">动态靶场 (${runCnt}/2 运行)</span>` + active.map(c => {
+    const st = c.scene.status;
+    const isUrl = /^https?:\/\//i.test(c.target_info);
+    const asg = c.assignees.length ? `<span style="color:var(--muted)">@${esc(c.assignees.join(","))}</span>` : "";
+    const solvedWarn = (c.platform_solved && st === 1) ? `<span style="color:var(--amber-text)">已解可停</span>` : "";
+    return `<span class="sc-item">
+      <span class="status-dot ${sceneDotClass(st, c.platform_solved)}">${esc(c.scene.label)}</span>
+      <b onclick="openDrawer(${c.id})">${esc(c.name)}</b>
+      ${c.target_info ? `<a href="javascript:void(0)" title="点击复制" onclick="copyChField(${c.id},'target_info')">${esc(c.target_info)}</a>` : ""}
+      ${isUrl ? `<a href="${esc(c.target_info)}" target="_blank" rel="noopener" title="新窗口打开">↗</a>` : ""}
+      ${asg}${solvedWarn}
+      ${st === 2 ? `<button class="btn-link" onclick="refreshAgentScene(${c.id},this)">刷</button>` : `<button class="btn-link red" onclick="stopAgentScene(${c.id},this)">停</button>`}
+    </span>`;
+  }).join("");
+}
+
+function toast(msg, cls = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + cls;
+  el.textContent = msg;
+  $("toastWrap").appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0;left:-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  toast("已复制", "ok");
+}
+
+function beep() {
+  if (!state.sound) return;
+  const ctx = state.audioCtx || (state.audioCtx = new AudioContext());
+  if (ctx.state === "suspended") ctx.resume();
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.frequency.value = 880;
+  g.gain.setValueAtTime(0.04, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(); osc.stop(ctx.currentTime + 0.15);
+}
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+
+function renderMd(raw) {
+  const blocks = [];
+  let s = String(raw || "").replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    blocks.push({ lang: lang || "code", code: code.replace(/\n$/, "") });
+    return `\x00CB${blocks.length - 1}\x00`;
+  });
+  let out = esc(s);
+  const inlines = [];
+  out = out.replace(/`([^`\n]+)`/g, (_, c) => { inlines.push(`<code class="ic">${c}</code>`); return `\x00IC${inlines.length - 1}\x00`; });
+  out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/(https?:\/\/[^\s<>"']+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const names = [...Object.keys(state.memberMap), "all"].join("|");
+  if (names) out = out.replace(new RegExp(`@(${names})\\b`, "g"), '<span class="mention">@$1</span>');
+  out = out.replace(/\x00IC(\d+)\x00/g, (_, i) => inlines[+i]);
+  out = out.replace(/\x00CB(\d+)\x00/g, (_, i) => {
+    const b = blocks[+i];
+    const b64 = btoa(unescape(encodeURIComponent(b.code)));
+    return `<div class="code-blk"><div class="code-top"><span>${esc(b.lang)}</span><button class="btn-link" onclick="copyB64('${b64}')">复制</button></div><pre>${esc(b.code)}</pre></div>`;
+  });
+  return out;
+}
+window.copyB64 = b64 => copyText(decodeURIComponent(escape(atob(b64))));
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  $("btnTheme").textContent = state.theme === "dark" ? "暗" : "亮";
+  localStorage.setItem("qwnt_theme", state.theme);
+}
+function applyViewMode(mode) {
+  state.viewMode = mode;
+  localStorage.setItem("qwnt_view", mode);
+  $("workspace").className = "workspace mode-" + mode;
+  document.querySelectorAll("#viewTabs .nav-btn[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  if (mode === "chat" || mode === "split") scrollBottom();
+}
+function applySound() {
+  $("btnSound").textContent = state.sound ? "音" : "静";
+  localStorage.setItem("qwnt_sound", state.sound ? "1" : "0");
+}
+
+function renderSync() {
+  const s = state.sync;
+  const ar = s.agent_range || {};
+  const arSt = ar.stats || {};
+  $("syncBadge").className = "status-dot " + (s.connected || ar.connected ? "sd-ok" : "sd-warn");
+  $("syncBadge").textContent = (s.connected || ar.connected) ? "已连" : "未连";
+  $("teamLabel").textContent = s.team_info?.team_name ? `同步 · ${s.team_info.team_name}` : "赛场同步";
+  const sc = s.scores || {};
+  const arScore = sc.agent_dynamic ?? arSt.local_score;
+  const arSolved = arSt.solved ?? sc.agent_dynamic_solved;
+  const arTotal = arSt.total;
+  const arRank = sc.agent_dynamic_rank;
+  const arRun = arSt.running || 0;
+  const arTail = ar.closed
+    ? ` · <span style="color:var(--dim)">已结束</span>`
+    : (arRun ? ` · <span style="color:var(--green-text)">${arRun}运行</span>` : "");
+  const arLine = (arTotal || arScore != null)
+    ? `<br>靶场 <b>${arScore ?? "-"}</b>${arTotal ? ` (${arSolved ?? 0}/${arTotal}${arRank ? ` · #${arRank}` : ""})` : ""}${arTail}`
+    : "";
+  $("syncScores").innerHTML =
+    `基站 <b>${sc.base_station ?? "-"}</b> · UDM <b>${sc.udm ?? "-"}</b> · UPF <b>${sc.upf ?? "-"}</b><br>` +
+    `天地 <b>${sc.bb_net ?? "-"}</b> · 车 <b>${sc.bb_iov ?? "-"}</b> · 机 <b>${sc.bb_uav ?? "-"}</b> · 门户 <b>${sc.bb_gen ?? "-"}</b>` + arLine;
+  const latestSync = Math.max(s.last_sync || 0, ar.last_sync || 0);
+  const errTxt = s.last_error || (ar.closed ? "" : (ar.last_error || ""));
+  $("syncMeta").innerHTML = errTxt
+    ? `<span style="color:var(--red-text)">${esc(errTxt)}</span>`
+    : (latestSync ? `更新于 ${fmtFull(latestSync)}` : "尚未同步");
+}
+
+function renderChannels() {
+  $("channelList").innerHTML = state.channels.map(ch => {
+    const u = state.unread[ch.id] || 0;
+    return `<div class="ch-item ${ch.id === state.currentChannel ? "active" : ""}" onclick="selectChannel('${esc(ch.id)}')">
+      <span># ${esc(ch.name)}</span>${u ? `<span class="unread-cnt">${u}</span>` : ""}
+    </div>`;
+  }).join("");
+  const cur = state.channels.find(c => c.id === state.currentChannel);
+  if (cur) { $("curChName").textContent = "# " + cur.name; $("curChTopic").textContent = cur.topic || "点击编辑公告"; }
+  const totalU = Object.values(state.unread).reduce((a, b) => a + b, 0);
+  document.title = (totalU ? `(${totalU}) ` : "") + "强网拟态 · N1 作战室";
+}
+
+function renderMembers() {
+  const loads = {};
+  for (const ch of state.challenges) {
+    if (ch.team_status !== "solved") for (const a of ch.assignees) loads[a] = (loads[a] || 0) + 1;
+  }
+  const fill = (grp, elId, cntId) => {
+    const list = state.members.filter(m => m.group === grp);
+    let on = 0;
+    $(elId).innerHTML = list.map(m => {
+      const isOn = state.online.has(m.alias); if (isOn) on++;
+      const l = loads[m.alias] || 0;
+      return `<div class="m-row ${state.filterAssignee === m.alias ? "active" : ""}" onclick="quickMember('${esc(m.alias)}')" title="${esc(m.ip)}">
+        <div class="m-l"><span class="m-dot ${isOn ? "on" : ""}"></span><span style="color:${esc(m.color)}">${esc(m.alias)}</span></div>
+        <span class="m-cnt ${l ? "busy" : ""}">${l ? l + "题" : "-"}</span>
+      </div>`;
+    }).join("");
+    $(cntId).textContent = `${on}/${list.length}`;
+  };
+  fill("线下", "onsiteMembers", "onsiteCnt");
+  fill("线上", "onlineMembers", "onlineCnt");
+
+  const sel = $("filterAssignee"), prev = sel.value;
+  sel.innerHTML = `<option value="">成员</option><option value="__mine__">只看我的</option><option value="__unclaimed__">无人认领</option>` +
+    state.members.map(m => `<option value="${esc(m.alias)}">${esc(m.alias)} (${esc(m.group)})</option>`).join("");
+  sel.value = prev;
+}
+
+window.quickMember = alias => {
+  state.filterAssignee = state.filterAssignee === alias ? "" : alias;
+  $("filterAssignee").value = state.filterAssignee;
+  if (state.viewMode === "chat" || state.viewMode === "guide") applyViewMode("split");
+  renderMembers(); renderBoard();
+};
+
+function renderBoard() {
+  const all = state.challenges, me = state.me.alias;
+  const arClosed = Boolean(state.sync.agent_range?.closed);
+  const scoped = state.filterTrack
+    ? all.filter(c => c.track === state.filterTrack)
+    : (arClosed ? all.filter(c => c.track !== "wbc-agent") : all);
+
+  $("trackTabs").innerHTML = TRACKS.map(([id, label]) => {
+    const cnt = id ? all.filter(c => c.track === id).length : (arClosed ? all.filter(c => c.track !== "wbc-agent").length : all.length);
+    const lbl = (id === "wbc-agent" && arClosed) ? `${label}(完)` : label;
+    return `<button class="t-tab ${state.filterTrack === id ? "active" : ""}" onclick="setTrack('${id}')">${lbl}<span>${cnt}</span></button>`;
+  }).join("");
+
+  const ctfItems = scoped.filter(c => c.mode !== "realworld");
+  const rwItems = scoped.filter(c => c.mode === "realworld");
+  const ctfSolved = ctfItems.filter(c => c.team_status === "solved" || c.platform_solved).length;
+  const rwScored = rwItems.filter(c => (c.earned_score || 0) > 0 || c.team_status === "scored" || c.team_status === "solved").length;
+  const doing = scoped.filter(c => c.team_status === "doing" || c.team_status === "scored").length;
+  const ready = scoped.filter(c => c.team_status === "ready").length;
+  const stuck = scoped.filter(c => c.team_status === "stuck").length;
+  const unclaimed = scoped.filter(c => c.team_status !== "solved" && !c.assignees.length).length;
+  const mine = all.filter(c => c.assignees.includes(me) && c.team_status !== "solved").length;
+  $("kpiStrip").innerHTML = `
+    <a onclick="resetFilters()">共<b>${scoped.length}</b></a>
+    ${ctfItems.length ? `<a onclick="setMode('ctf')" style="color:var(--green-text)">CTF解<b>${ctfSolved}/${ctfItems.length}</b></a>` : ""}
+    ${rwItems.length ? `<a onclick="setMode('realworld')" style="color:#c084fc">RW得分<b>${rwScored}/${rwItems.length}</b></a>` : ""}
+    <a onclick="setSt('doing')" style="color:var(--accent-text)">攻关<b>${doing}</b></a>
+    ${ready ? `<a onclick="setSt('ready')" style="color:var(--amber-text)">待交<b>${ready}</b></a>` : ""}
+    ${stuck ? `<a onclick="setSt('stuck')" style="color:var(--red-text)">卡住<b>${stuck}</b></a>` : ""}
+    <a onclick="setAsg('__unclaimed__')">待认领<b>${unclaimed}</b></a>
+    <a onclick="setAsg('__mine__')">我的<b>${mine}</b></a>
+  `;
+
+  const cats = [...new Set(scoped.map(c => c.category))];
+  if (state.filterCat && !cats.includes(state.filterCat)) state.filterCat = "";
+  $("filterCategory").innerHTML = `<option value="">分类</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("filterCategory").value = state.filterCat;
+
+  const wl = state.members.map(m => {
+    const chs = all.filter(c => c.team_status !== "solved" && c.assignees.includes(m.alias));
+    return chs.length ? `<span class="wl-item" onclick="quickMember('${esc(m.alias)}')"><b style="color:${esc(m.color)}">${esc(m.alias)}</b>: ${chs.map(x => esc(x.name)).join("、")}</span>` : "";
+  }).filter(Boolean);
+  $("workloadBar").style.display = wl.length ? "flex" : "none";
+  $("workloadBar").innerHTML = wl.length ? `<span style="color:var(--dim)">当前分工</span>` + wl.join("") : "";
+  renderBookingBar();
+  renderSceneBar();
+
+  const isAgentTrack = state.filterTrack === "wbc-agent";
+  $("agentBar").style.display = isAgentTrack ? "flex" : "none";
+  if (isAgentTrack) {
+    const arAll = all.filter(c => c.track === "wbc-agent");
+    const arUnsolved = arAll.filter(c => !c.platform_solved && c.team_status !== "solved").length;
+    const arRunning = arAll.filter(c => c.scene && [0, 1, 2, 20].includes(c.scene.status)).length;
+    const arSolved = arAll.filter(c => c.platform_solved || c.team_status === "solved").length;
+    const pills = [
+      ["all", "全部", arAll.length],
+      ["unsolved", "未解", arUnsolved],
+      ["running", "运行/活跃", arRunning],
+      ["solved", "已解", arSolved],
+    ];
+    $("agentPills").innerHTML = pills.map(([k, lbl, cnt]) =>
+      `<button class="agent-pill ${state.agentFilter === k ? "active" : ""}" onclick="setAgentFilter('${k}')">${lbl}<span>${cnt}</span></button>`
+    ).join("");
+    $("agentSort").value = state.agentSort;
+  }
+
+  const q = state.filterQuery.trim().toLowerCase();
+  const hasExplicitFilter = Boolean(state.filterMode || state.filterCat || state.filterStatus || state.filterAssignee || q);
+  const list = scoped.filter(c => {
+    if (state.filterMode && (c.mode || "ctf") !== state.filterMode) return false;
+    if (state.filterCat && c.category !== state.filterCat) return false;
+    if (state.filterStatus && c.team_status !== state.filterStatus) return false;
+    if (state.filterAssignee === "__mine__" && !c.assignees.includes(me)) return false;
+    if (state.filterAssignee === "__unclaimed__" && c.assignees.length) return false;
+    if (state.filterAssignee && !state.filterAssignee.startsWith("__") && !c.assignees.includes(state.filterAssignee)) return false;
+    if (isAgentTrack) {
+      if (state.agentFilter === "unsolved" && (c.platform_solved || c.team_status === "solved")) return false;
+      if (state.agentFilter === "solved" && !(c.platform_solved || c.team_status === "solved")) return false;
+      if (state.agentFilter === "running" && !(c.scene && [0, 1, 2, 20].includes(c.scene.status))) return false;
+    }
+    if (q && !`${c.name} ${c.category} ${c.sub_type} ${c.scoring_hint || ""} ${c.description} ${c.note} ${c.flag} ${c.target_info} ${c.scene?.question_id || ""} ${c.assignees.join(" ")}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!list.length) {
+    $("boardGroups").innerHTML = `<div style="text-align:center;padding:48px 16px;color:var(--dim)">${all.length ? "当前筛选无结果" : "尚未同步赛场题目，点击左侧「连接平台」（remote 同学使用账号1登陆）"}</div>`;
+    return;
+  }
+
+  // Group into track · category sections with lightweight single-layer cards
+  const groups = new Map();
+  for (const c of list) {
+    const k = `${c.track_label} · ${c.category}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(c);
+  }
+
+  let html = "";
+  const rank = c => (c.booking && ["active", "queued"].includes(c.booking.state)) ? 0 : ((c.can_view || c.assignees.length || c.team_status !== "todo") ? 1 : 2);
+  const sortAgent = (a, b) => {
+    if (state.agentSort === "score_desc") return (b.score || 0) - (a.score || 0) || a.name.localeCompare(b.name);
+    if (state.agentSort === "solves_desc") return (b.solved_count || 0) - (a.solved_count || 0) || (a.score || 0) - (b.score || 0) || a.name.localeCompare(b.name);
+    if (state.agentSort === "solves_asc") return (a.solved_count || 0) - (b.solved_count || 0) || (b.score || 0) - (a.score || 0) || a.name.localeCompare(b.name);
+    if (state.agentSort === "name") return a.name.localeCompare(b.name);
+    // smart: active scenes -> unsolved (claimed -> most solved -> lowest score) -> solved (highest score)
+    const ar = c => (c.scene && [0, 1, 2, 20].includes(c.scene.status)) ? 0 : ((c.platform_solved || c.team_status === "solved") ? 2 : 1);
+    const dr = ar(a) - ar(b);
+    if (dr !== 0) return dr;
+    if (ar(a) === 1) {
+      const ca = a.assignees.length ? 0 : 1, cb = b.assignees.length ? 0 : 1;
+      if (ca !== cb) return ca - cb;
+      return (b.solved_count || 0) - (a.solved_count || 0) || (a.score || 0) - (b.score || 0) || a.name.localeCompare(b.name);
+    }
+    return (b.score || 0) - (a.score || 0) || a.name.localeCompare(b.name);
+  };
+  const bsBook = state.sync.base_station_booking || {};
+  for (const [grpTitle, rawItems] of groups) {
+    const isAgentGroup = rawItems[0]?.track === "wbc-agent";
+    let items = isAgentGroup ? [...rawItems].sort(sortAgent) : [...rawItems].sort((a, b) => rank(a) - rank(b));
+    let grpExtra = "";
+    let cntLabel = `${items.length} 题`;
+    if (grpTitle.endsWith("6G-基站") && bsBook.state) {
+      const slot = fmtSlot(bsBook.scheduled_start, bsBook.challenge_end);
+      const cd = bsBook.state === "queued" ? fmtCountdown(bsBook.scheduled_start, "start")
+        : bsBook.state === "active" ? fmtCountdown(bsBook.challenge_end, "end") : "";
+      const txt = [bsBook.label, slot, cd].filter(Boolean).join(" · ");
+      grpExtra = `<span class="status-dot ${bookingDotClass(bsBook, "sd-dim")}" title="${esc(bsBook.reason || txt)}" style="margin-left:8px;font-weight:500">设备预约: ${esc(txt)}</span>`;
+    } else if (isAgentGroup) {
+      const solvedN = rawItems.filter(c => c.platform_solved || c.team_status === "solved").length;
+      const runN = rawItems.filter(c => c.scene && c.scene.status === 1).length;
+      const sc = state.sync.scores || {};
+      const pts = sc.agent_dynamic ?? state.sync.agent_range?.stats?.local_score;
+      const rk = sc.agent_dynamic_rank ? ` · #${sc.agent_dynamic_rank}` : "";
+      const stTail = arClosed ? ` · <span style="color:var(--dim)">比赛已结束（已归档）</span>` : (runN ? ` · <span style="color:var(--green-text)">${runN}/2 运行中</span>` : "");
+      grpExtra = `<span style="margin-left:8px;font-weight:400;color:var(--muted)">已解 <b style="color:var(--green-text)">${solvedN}/${rawItems.length}</b>${pts != null ? ` · ${pts}pt${rk}` : ""}${stTail}</span>`;
+      if (!isAgentTrack && !hasExplicitFilter) {
+        const activeOnly = items.filter(c => (c.scene && [0, 1, 2, 20].includes(c.scene.status)) || c.assignees.length || ["doing", "stuck", "ready"].includes(c.team_status));
+        cntLabel = `<button class="btn-link accent" onclick="setTrack('wbc-agent')">展开全部 ${rawItems.length} 题 (未解 ${rawItems.length - solvedN}) →</button>`;
+        items = activeOnly;
+      }
+    }
+    html += `<div class="ch-group">
+      <div class="grp-head"><span>${esc(grpTitle)}${grpExtra}</span><span class="cnt">${cntLabel}</span></div>
+      ${items.length ? `<div class="ch-grid">
+        ${items.map(c => {
+          const mineOn = c.assignees.includes(me);
+          const b = c.booking || {};
+          const sc = c.scene;
+          const rawPlat = c.source === "platform" ? (c.platform_solved ? (sc && sc.status === 1 ? "已解·运行中" : "平台已解") : (sc ? (arClosed ? "已结束" : sc.label) : (b.label || c.platform_status || "开放"))) : "手动";
+          const isOffWindow = rawPlat.includes("申请时段");
+          const platTxt = isOffWindow ? "非申请时段" : rawPlat;
+          const platTitle = b.reason || rawPlat;
+          const platCls = sc
+            ? sceneDotClass(sc.status, c.platform_solved)
+            : (c.platform_solved ? "sd-ok" : (b.state ? bookingDotClass(b, "sd-dim") : ((!c.can_view || isOffWindow) ? "sd-dim" : "sd-blue")));
+          const isLocked = !c.can_view && c.team_status === "todo" && !c.assignees.length;
+          const isRw = c.mode === "realworld";
+          const cardCls = (sc && sc.status === 1) ? "is-active-slot"
+            : (sc && sc.status === 20) ? "is-scene-err"
+            : b.state === "active" ? "is-active-slot"
+            : b.state === "queued" ? "is-booked"
+            : c.team_status === "solved" ? "is-solved"
+            : c.team_status === "scored" ? "is-scored"
+            : c.team_status === "stuck" ? "is-stuck"
+            : (isLocked ? "is-locked" : "");
+          const asgHtml = c.assignees.map(a => {
+            const col = state.memberMap[a]?.color || "#a1a1aa";
+            return `<span class="a-tag"><span class="m-dot on" style="background:${col}"></span><span style="color:${col}">${esc(a)}</span><button class="a-rm" onclick="toggleClaim(${c.id},'${esc(a)}',false)">×</button></span>`;
+          }).join("");
+
+          let bookLine = "";
+          if (sc && sc.status === 1 && c.target_info) {
+            const addrHtml = (sc.addresses && sc.addresses.length)
+              ? sc.addresses.map(a => {
+                  const s = fmtSceneAddr(a);
+                  const isHttp = /^https?:\/\//i.test(s);
+                  return `<span class="c-addr-row"><a href="javascript:void(0)" title="点击复制" onclick="copyText('${esc(s)}')">${esc(s)}</a>${isHttp ? `<a href="${esc(s)}" target="_blank" rel="noopener" title="新窗口打开">↗</a>` : ""}</span>`;
+                }).join(" ")
+              : `<a href="javascript:void(0)" onclick="copyChField(${c.id},'target_info')">${esc(c.target_info)}</a>`;
+            bookLine = `<div class="c-book active">${addrHtml}${c.platform_solved ? ` <span style="color:var(--amber-text)">· 已解可停</span>` : ""}</div>`;
+          } else if (sc && (sc.status === 0 || sc.status === 2)) {
+            bookLine = `<div class="c-book queued" onclick="openDrawer(${c.id})">${esc(sc.label)}… 点击或刷新查看最新地址</div>`;
+          } else if (sc && sc.status === 20) {
+            bookLine = `<div class="c-book err" onclick="openDrawer(${c.id})">场景启动失败，请先停机重置再启动</div>`;
+          } else if (b.state === "queued") {
+            const parts = ["已预约", fmtSlot(b.scheduled_start, b.challenge_end), b.queue_position ? `排第${b.queue_position}` : "", fmtCountdown(b.scheduled_start, "start")].filter(Boolean);
+            bookLine = `<div class="c-book queued" onclick="openDrawer(${c.id})">${esc(parts.join(" · "))}</div>`;
+          } else if (b.state === "active") {
+            const parts = ["挑战中", fmtSlot(b.scheduled_start, b.challenge_end), fmtCountdown(b.challenge_end, "end")].filter(Boolean);
+            bookLine = `<div class="c-book active" onclick="openDrawer(${c.id})">${esc(parts.join(" · "))}</div>`;
+          } else if (b.state === "resetting") {
+            bookLine = `<div class="c-book" onclick="openDrawer(${c.id})">设备重置中 ${esc(fmtSlot(b.scheduled_start, b.challenge_end))}</div>`;
+          } else if (b.state === "can_apply" && b.next_start) {
+            bookLine = `<div class="c-book can-apply" onclick="openDrawer(${c.id})">可预约 · 最早 ${esc(fmtSlot(b.next_start))} 开始</div>`;
+          }
+
+          let histLine = "";
+          if (b.history_count) {
+            const hSlot = fmtSlot(b.last_start, b.last_end);
+            const rep = b.last_reported === false ? ` · <span style="color:var(--amber-text)">未交报告</span>` : (b.last_reported === true ? ` · 已交报告` : "");
+            histLine = `<div class="c-hist">已打 ${b.history_count} 轮${hSlot ? ` (${esc(hSlot)})` : ""}${rep}</div>`;
+          }
+
+          const isUrl = /^https?:\/\//i.test(c.target_info);
+          const metaBits = [
+            isRw && c.scoring_hint ? `<span style="color:#c084fc">${esc(c.scoring_hint)}</span>` : "",
+            c.sub_type && c.sub_type !== c.category && !sc ? `<span>${esc(c.sub_type)}</span>` : "",
+            (!sc && c.target_info) ? `<span><a href="javascript:void(0)" title="点击复制" onclick="copyChField(${c.id},'target_info')">${esc(c.target_info)}</a>${isUrl ? ` <a href="${esc(c.target_info)}" target="_blank" rel="noopener" title="新窗口打开">↗</a>` : ""}</span>` : "",
+            c.submit_info ? `<span>${esc(c.submit_info)}</span>` : "",
+          ].filter(Boolean);
+
+          const rs = c.report_summary || {};
+          let repBar = "";
+          if (rs.total > 0) {
+            const rCls = rs.pending > 0 ? "pending" : (rs.earned_score > 0 ? "" : "rejected");
+            const bits = [`平台报告 ${rs.total}份`];
+            if (rs.passed) bits.push(`<span style="color:var(--green-text)">${rs.passed}过${rs.earned_score ? `(${rs.is_max_score ? "最高" : "+"}${rs.earned_score}pt)` : ""}</span>`);
+            if (rs.pending) bits.push(`<span style="color:var(--amber-text)">${rs.pending}待审</span>`);
+            if (rs.rejected) bits.push(`<span style="color:var(--red-text)">${rs.rejected}未得分/驳回</span>`);
+            if (rs.levels?.length) bits.push(esc(rs.levels.slice(0, 3).join("、")));
+            const tip = (c.reports?.[0]?.comment || "").slice(0, 120);
+            repBar = `<div class="c-rep-bar ${rCls}" onclick="openDrawer(${c.id})" title="${esc(tip)}">${bits.join(" · ")}</div>`;
+          }
+
+          const fs = c.findings_summary || {};
+          let findBar = "";
+          if (fs.total > 0) {
+            const sevBits = FINDING_SEVS.filter(([k]) => fs.by_sev?.[k]).map(([k, lbl]) => `${fs.by_sev[k]}${lbl}`);
+            const subCnt = fs.by_status?.submitted || 0;
+            findBar = `<div class="c-find-bar" onclick="openDrawer(${c.id})">漏洞登记 ${fs.total}条${sevBits.length ? ` · ${esc(sevBits.slice(0, 3).join("/"))}` : ""}${subCnt ? ` · <span style="color:var(--amber-text)">${subCnt}待审</span>` : ""}</div>`;
+          }
+
+          let sceneBtn = "";
+          if (sc && sc.has_scene && !arClosed) {
+            if (sc.status === 3) sceneBtn = `<button class="btn-link accent" onclick="startAgentScene(${c.id},this)">启环境</button>`;
+            else if (sc.status === 1) sceneBtn = `<button class="btn-link red" onclick="stopAgentScene(${c.id},this)">停环境</button>`;
+            else if (sc.status === 20) sceneBtn = `<button class="btn-link red" onclick="stopAgentScene(${c.id},this)">停机重置</button>`;
+            else sceneBtn = `<button class="btn-link" onclick="refreshAgentScene(${c.id},this)">刷新</button>`;
+          }
+
+          const modeTag = `<span class="mode-tag ${isRw ? "mode-rw" : "mode-ctf"}" title="${esc(c.scoring_hint || "")}">${isRw ? "RW" : "CTF"}</span>`;
+          const earnedHtml = c.earned_score > 0 ? `<span class="c-earned">${rs.is_max_score ? "最高" : "已得"}${c.earned_score}pt</span>` : "";
+          const stMap = statusMapFor(c.mode);
+          const stKeys = statusKeysFor(c.mode);
+
+          return `<div class="ch-card ${cardCls}">
+            <div class="c-top">
+              <div class="c-title-box">
+                ${modeTag}<span class="c-title" onclick="openDrawer(${c.id})">${esc(c.name)}</span>
+                ${c.score != null ? `<span class="c-score">${c.score}pt</span>` : ""}${earnedHtml}
+              </div>
+              <span class="status-dot ${platCls}" title="${esc(platTitle)}">${esc(platTxt)}</span>
+            </div>
+            ${bookLine}
+            ${repBar}
+            ${findBar}
+            ${metaBits.length ? `<div class="c-meta">${metaBits.join("")}</div>` : ""}
+            ${histLine}
+            ${c.has_attachment ? `<a class="c-att" href="/api/challenges/${c.id}/attachment" title="${esc(c.attachment_name)}">附件↓ ${esc(c.attachment_name)}</a>` : ""}
+            ${c.description ? `<div class="c-desc" onclick="openDrawer(${c.id})">${esc(c.description.replace(/\s+/g, " "))}</div>` : ""}
+            ${c.note ? `<div class="c-note" onclick="openDrawer(${c.id})">${esc(c.note)}</div>` : ""}
+            ${c.flag ? `<div class="c-flag"><a href="javascript:void(0)" style="color:var(--green-text)" title="点击复制" onclick="copyChField(${c.id},'flag')">${esc(c.flag)}</a></div>` : ""}
+            <div class="c-foot">
+              <div class="c-assignees">
+                ${asgHtml}
+                <button class="btn-link ${mineOn ? "red" : "green"}" onclick="toggleClaim(${c.id},'${esc(me)}',${!mineOn})">${mineOn ? "退出" : "+认领"}</button>
+                ${sceneBtn}
+              </div>
+              <div class="c-controls">
+                ${c.comment_count ? `<button class="btn-link" onclick="openDrawer(${c.id})">${c.comment_count}评</button>` : ""}
+                <select class="st-sel st-${c.team_status}" onchange="quickStatus(${c.id},this.value)">
+                  ${stKeys.map(k => `<option value="${k}" ${c.team_status === k ? "selected" : ""}>${stMap[k]}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>` : `<div style="font-size:12px;color:var(--dim);padding:4px 2px">当前无活跃或已认领的动态靶场题，点击右侧「展开全部」进入完整靶场管理。</div>`}
+    </div>`;
+  }
+  $("boardGroups").innerHTML = html;
+}
+
+window.setTrack = t => { state.filterTrack = t; state.filterCat = ""; renderBoard(); };
+window.setMode = m => { state.filterMode = state.filterMode === m ? "" : m; $("filterMode").value = state.filterMode; renderBoard(); };
+window.setAgentFilter = f => { state.agentFilter = f; renderBoard(); };
+window.setSt = s => { state.filterStatus = state.filterStatus === s ? "" : s; $("filterStatus").value = state.filterStatus; renderBoard(); };
+window.setAsg = a => { state.filterAssignee = state.filterAssignee === a ? "" : a; $("filterAssignee").value = state.filterAssignee; renderMembers(); renderBoard(); };
+window.resetFilters = () => {
+  state.filterTrack = state.filterMode = state.filterCat = state.filterStatus = state.filterAssignee = state.filterQuery = "";
+  state.agentFilter = "all";
+  $("filterMode").value = $("filterCategory").value = $("filterStatus").value = $("filterAssignee").value = $("filterQuery").value = "";
+  renderMembers(); renderBoard();
+};
+
+function renderGuide() {
+  const g = state.guide;
+  if (!g) return;
+  const lv = { red: "sd-red", warn: "sd-warn", blue: "sd-blue", ok: "sd-ok" };
+  let html = `
+    <div class="g-head">
+      <h2>${esc(g.title)}</h2>
+      <span style="font-size:12px;color:var(--muted)">${esc(g.period)} · ${esc(g.prize_pool)}</span>
+    </div>
+    <div class="g-note-bar">
+      <div><b>登录提示：remote 同学使用账号1登陆</b></div>
+      <div style="margin-top:4px;opacity:.9">${g.rules_notes.slice(1).map(esc).join("<br>")}</div>
+    </div>
+    <div class="g-block">
+      <h3>关键时间节点 &amp; 每日排队时段</h3>
+      <table class="g-tbl">
+        <thead><tr><th style="width:200px">时间</th><th style="width:110px">类别</th><th>说明</th></tr></thead>
+        <tbody>${g.key_deadlines.map(d => `<tr><td style="white-space:nowrap">${esc(d.time)}</td><td><span class="status-dot ${lv[d.level] || "sd-dim"}">${esc(d.tag)}</span></td><td>${esc(d.event)}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>
+  `;
+  for (const tr of g.tracks) {
+    const cnt = state.challenges.filter(c => c.track === tr.id).length;
+    const arCnt = tr.id === "wbc" ? state.challenges.filter(c => c.track === "wbc-agent").length : 0;
+    html += `<div class="g-block">
+      <h3>
+        <span>${esc(tr.name)} <span style="font-weight:400;font-size:12px;color:var(--muted)">· ${esc(tr.award)} · ${esc(tr.formula)}</span></span>
+        <span><button class="btn-link accent" onclick="jumpTrack('${tr.id}')">看题 (${cnt})</button>${arCnt ? ` <button class="btn-link accent" onclick="jumpTrack('wbc-agent')">动态靶场 (${arCnt})</button>` : ""} <a class="btn-link" href="${esc(tr.platform_url)}" target="_blank" rel="noopener">原平台↗</a></span>
+      </h3>
+      <table class="g-tbl">
+        <thead><tr><th style="width:135px">靶标</th><th style="width:185px">模式与时长</th><th style="width:190px">可见与限次</th><th>计分与提交</th><th style="width:170px">交付材料</th></tr></thead>
+        <tbody>${tr.items.map(it => `<tr>
+          <td><b>${esc(it.name)}</b></td>
+          <td>${esc(it.mode)}<div style="color:var(--dim)">${esc(it.duration)}</div></td>
+          <td>${esc(it.visibility)}<div style="color:var(--amber-text)">${esc(it.limit)}</div></td>
+          <td>${esc(it.scoring)}</td>
+          <td style="color:var(--muted)">${esc(it.evidence)}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+  }
+  $("guideContent").innerHTML = html;
+}
+window.jumpTrack = tid => { state.filterTrack = tid; state.filterCat = ""; applyViewMode("split"); renderBoard(); };
+
+function upsertChallenge(ch) {
+  const i = state.challenges.findIndex(x => x.id === ch.id);
+  if (i >= 0) state.challenges[i] = ch; else state.challenges.push(ch);
+  renderMembers(); renderBoard();
+  if (state.drawerChId === ch.id) fillDrawer(ch, state.drawerDirty);
+}
+window.copyChField = (id, field) => {
+  const ch = state.challenges.find(x => x.id === id);
+  if (ch?.[field]) copyText(ch[field]);
+};
+
+window.toggleClaim = async (id, alias, claim) => {
+  try { upsertChallenge((await api(`/api/challenges/${id}/claim`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alias, claim }) })).challenge); }
+  catch (e) { toast(e.message, "err"); }
+};
+window.quickStatus = async (id, team_status) => {
+  try { upsertChallenge((await api(`/api/challenges/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ team_status }) })).challenge); }
+  catch (e) { toast(e.message, "err"); }
+};
+
+window.startAgentScene = async (id, btn) => {
+  const ch = state.challenges.find(x => x.id === id);
+  if (!ch) return;
+  const runList = state.challenges.filter(x => x.scene && [0, 1].includes(x.scene.status));
+  if (runList.length >= 2) {
+    const names = runList.map(x => x.name).join("、");
+    if (!confirm(`当前已有 ${runList.length} 个运行/创建中环境（${names}），全队最多同时运行 2 个环境，继续启动可能触发并发上限。确认启动「${ch.name}」吗？`)) return;
+  }
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api(`/api/agent-range/challenges/${id}/start`, { method: "POST" });
+    if (res.sync) { state.sync = res.sync; renderSync(); }
+    if (res.challenge) upsertChallenge(res.challenge);
+    toast(`已请求启动 ${ch.name}，后台轮询就绪地址中…`, "ok");
+  } catch (e) { toast(e.message, "err"); }
+  finally { if (btn) btn.disabled = false; }
+};
+
+window.stopAgentScene = async (id, btn) => {
+  const ch = state.challenges.find(x => x.id === id);
+  if (!ch) return;
+  const extra = [
+    ch.assignees.length ? `认领人：${ch.assignees.join("、")}` : "",
+    ch.target_info ? `当前地址：${ch.target_info}` : "",
+  ].filter(Boolean).join("\n");
+  if (!confirm(`确定停止动态靶场「${ch.name}」的环境吗？${extra ? "\n" + extra : ""}`)) return;
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api(`/api/agent-range/challenges/${id}/stop`, { method: "POST" });
+    if (res.sync) { state.sync = res.sync; renderSync(); }
+    if (res.challenge) upsertChallenge(res.challenge);
+    toast(`已请求停止 ${ch.name}`, "ok");
+  } catch (e) { toast(e.message, "err"); }
+  finally { if (btn) btn.disabled = false; }
+};
+
+window.refreshAgentScene = async (id, btn) => {
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api(`/api/agent-range/challenges/${id}/refresh`, { method: "POST" });
+    if (res.sync) { state.sync = res.sync; renderSync(); }
+    if (res.challenge) upsertChallenge(res.challenge);
+    toast(`已刷新：${res.challenge?.scene?.label || "完成"}`, "ok");
+  } catch (e) { toast(e.message, "err"); }
+  finally { if (btn) btn.disabled = false; }
+};
+
+window.submitAgentFlag = async (id, btn) => {
+  const flag = $("dFlag").value.trim();
+  if (!flag) return toast("请先填入 Flag", "err");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api(`/api/agent-range/challenges/${id}/submit`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ flag }),
+    });
+    if (res.sync) { state.sync = res.sync; renderSync(); }
+    if (res.challenge) { state.drawerDirty = false; upsertChallenge(res.challenge); }
+    if (res.is_pass) {
+      const stillRun = res.challenge?.scene?.status === 1;
+      toast(`Flag 正确！+${res.score || 0}pt${stillRun ? "（环境仍在运行，可停机释放槽位）" : ""}`, "ok");
+    } else if (res.is_duplicate) {
+      toast("Flag 正确（已提交过）", "ok");
+    } else {
+      toast("Flag 不正确", "err");
+    }
+  } catch (e) { toast(e.message, "err"); }
+  finally { if (btn) btn.disabled = false; }
+};
+
+/* Drawer */
+function syncDrawerStatusOptions(mode, currentVal) {
+  const map = statusMapFor(mode), keys = statusKeysFor(mode);
+  const val = keys.includes(currentVal) ? currentVal : (mode === "realworld" ? "doing" : "todo");
+  $("dStatus").innerHTML = keys.map(k => `<option value="${k}" ${k === val ? "selected" : ""}>${map[k]}</option>`).join("");
+  $("dStatus").value = val;
+}
+
+function renderDrawerFindings() {
+  const list = state.drawerFindings || [];
+  $("drawerFindingsCnt").textContent = `${list.length} 条`;
+  $("drawerFindingsList").innerHTML = list.length ? list.map(f => {
+    const col = state.memberMap[f.owner]?.color || "#a1a1aa";
+    return `<div class="f-item">
+      <div class="f-top">
+        <div class="f-main">
+          <span class="sev-pill sev-${esc(f.severity)}">${esc(FINDING_SEV_MAP[f.severity] || f.severity)}</span>
+          <b style="word-break:break-word">${esc(f.title)}</b>
+          ${f.owner ? `<span style="color:${col};font-size:11.5px">@${esc(f.owner)}</span>` : ""}
+          ${f.score != null ? `<span style="color:var(--green-text);font-size:11.5px">+${f.score}pt</span>` : ""}
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+          <select class="st-sel" style="font-size:11px;color:${f.status === "scored" ? "var(--green-text)" : f.status === "rejected" ? "var(--red-text)" : (f.status === "submitted" || f.status === "writing") ? "var(--amber-text)" : "var(--accent-text)"}" onchange="updateFindingStatus(${f.id},this.value)">
+            ${FINDING_STATUSES.map(([k, v]) => `<option value="${k}" ${f.status === k ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+          <button class="btn-link" title="编辑详情" onclick="editFindingDetail(${f.id})">改</button>
+          <button class="btn-link red" title="删除" onclick="deleteFinding(${f.id})">×</button>
+        </div>
+      </div>
+      ${f.detail ? `<div style="font-size:11.5px;color:var(--muted);padding-left:2px;white-space:pre-wrap;word-break:break-word">${renderMd(f.detail)}</div>` : ""}
+    </div>`;
+  }).join("") : `<div style="font-size:11.5px;color:var(--dim);padding:4px 0">暂无漏洞登记，发现线索或准备交报告前请先在此登记防撞洞。</div>`;
+}
+
+async function loadDrawerFindings(chId) {
+  try {
+    const d = await api(`/api/challenges/${chId}/findings`);
+    if (state.drawerChId === chId) {
+      state.drawerFindings = d.findings || [];
+      renderDrawerFindings();
+    }
+  } catch (e) { toast(e.message, "err"); }
+}
+
+window.updateFindingStatus = async (fid, status) => {
+  try {
+    const res = await api(`/api/findings/${fid}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+    if (res.challenge) upsertChallenge(res.challenge);
+    if (state.drawerChId) loadDrawerFindings(state.drawerChId);
+  } catch (e) { toast(e.message, "err"); }
+};
+window.editFindingDetail = async fid => {
+  const f = (state.drawerFindings || []).find(x => x.id === fid);
+  if (!f) return;
+  const detail = prompt(`编辑「${f.title}」的复现要点 / 判重备注：`, f.detail || "");
+  if (detail === null) return;
+  try {
+    const res = await api(`/api/findings/${fid}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ detail }) });
+    if (res.challenge) upsertChallenge(res.challenge);
+    if (state.drawerChId) loadDrawerFindings(state.drawerChId);
+  } catch (e) { toast(e.message, "err"); }
+};
+window.deleteFinding = async fid => {
+  if (!confirm("删除这条漏洞登记？")) return;
+  try {
+    const res = await api(`/api/findings/${fid}`, { method: "DELETE" });
+    if (res.challenge) upsertChallenge(res.challenge);
+    if (state.drawerChId) loadDrawerFindings(state.drawerChId);
+  } catch (e) { toast(e.message, "err"); }
+};
+
+window.openDrawer = async id => {
+  const ch = state.challenges.find(x => x.id === id);
+  if (!ch) return;
+  state.drawerChId = id; state.drawerAtts = []; state.drawerFindings = []; state.drawerDirty = false; renderDrawerPending();
+  fillDrawer(ch, false);
+  $("drawerBackdrop").classList.add("open");
+  const [msgData] = await Promise.all([
+    api(`/api/messages?challenge_id=${id}&limit=100`),
+    ch.mode === "realworld" ? loadDrawerFindings(id) : Promise.resolve(),
+  ]);
+  renderDrawerComments(msgData.messages);
+};
+
+function syncOpenTargetBtn() {
+  const v = $("dTarget").value.trim();
+  const btn = $("btnOpenTarget");
+  if (/^https?:\/\//i.test(v)) { btn.href = v; btn.style.display = "inline-flex"; }
+  else btn.style.display = "none";
+}
+
+function fillDrawer(ch, preserveForm = false) {
+  $("drawerTitle").textContent = ch.name;
+  if (!preserveForm) {
+    $("dMode").value = ch.mode || "ctf";
+    syncDrawerStatusOptions(ch.mode || "ctf", ch.team_status);
+    $("dCategory").value = ch.category;
+    $("dTarget").value = ch.target_info;
+    $("dNote").value = ch.note;
+    $("dFlag").value = ch.flag;
+    state.drawerAssignees = [...ch.assignees];
+    renderDrawerPicker();
+    syncOpenTargetBtn();
+  }
+  $("btnDeleteCh").style.display = (ch.source === "manual" || state.me.role === "admin") ? "inline-flex" : "none";
+  const isRw = ch.mode === "realworld";
+  $("drawerMeta").innerHTML = [
+    `<span class="mode-tag ${isRw ? "mode-rw" : "mode-ctf"}">${isRw ? "RealWorld" : "CTF"}</span>`,
+    ch.scoring_hint ? `<span>${esc(ch.scoring_hint)}</span>` : "",
+    `<span>${esc(ch.track_label)}</span>`, `<span>${esc(ch.category)}</span>`,
+    ch.score != null ? `<span>${ch.score}pt</span>` : "",
+    ch.earned_score > 0 ? `<span style="color:var(--green-text);font-weight:600">${ch.report_summary?.is_max_score ? "最高" : "已得"} ${ch.earned_score}pt</span>` : "",
+    ch.platform_status ? `<span>${esc(ch.platform_status)}</span>` : "",
+    ch.submit_info ? `<span>${esc(ch.submit_info)}</span>` : "",
+    ch.updated_by ? `<span>更新: ${esc(ch.updated_by)} ${fmtTime(ch.updated_at)}</span>` : "",
+  ].filter(Boolean).join("");
+
+  const b = (ch.booking && ch.booking.state) ? ch.booking : (ch.category === "6G-基站" ? (state.sync.base_station_booking || {}) : {});
+  $("drawerBookingBox").style.display = b.state ? "flex" : "none";
+  if (b.state) {
+    const rows = [];
+    rows.push(`<div><span class="status-dot ${bookingDotClass(b, "sd-dim")}">${esc(b.label)}</span>${b.reason ? ` <span style="color:var(--muted)">· ${esc(b.reason)}</span>` : ""}</div>`);
+    if (b.scheduled_start) {
+      const cd = b.state === "queued" ? fmtCountdown(b.scheduled_start, "start") : (b.state === "active" ? fmtCountdown(b.challenge_end, "end") : "");
+      rows.push(`<div>预约时段：<b>${esc(fmtSlot(b.scheduled_start, b.challenge_end))}</b>${b.queue_position ? ` · 排第 ${b.queue_position} 位` : ""}${cd ? ` · <span style="color:${b.state === "active" ? "var(--green-text)" : "var(--amber-text)"}">${esc(cd)}</span>` : ""}</div>`);
+    }
+    if (b.next_start && b.state === "can_apply") {
+      rows.push(`<div style="color:var(--accent-text)">最早可预约开始时间：<b>${esc(fmtSlot(b.next_start))}</b></div>`);
+    }
+    if (b.history_count) {
+      const rep = b.last_reported === false ? `<span style="color:var(--amber-text)">未提交报告</span>` : (b.last_reported === true ? `<span style="color:var(--green-text)">已提交报告</span>` : "");
+      rows.push(`<div style="color:var(--muted)">本队历史记录：已打 <b>${b.history_count}</b> 轮${b.last_start ? `（最近 ${esc(fmtSlot(b.last_start, b.last_end))}）` : ""}${rep ? ` · ${rep}` : ""}</div>`);
+    }
+    $("drawerBookingBody").innerHTML = rows.join("");
+  }
+
+  const sc = ch.scene;
+  const arClosed = Boolean(state.sync.agent_range?.closed);
+  $("drawerSceneBox").style.display = sc ? "flex" : "none";
+  $("btnSubmitAgentFlag").style.display = (sc && !arClosed) ? "inline-flex" : "none";
+  if (sc) {
+    const st = sc.status;
+    $("drawerSceneBtns").innerHTML = arClosed
+      ? `<span style="font-size:11.5px;color:var(--dim)">已结束</span>`
+      : [
+          (sc.has_scene && st === 3) ? `<button class="btn btn-primary" onclick="startAgentScene(${ch.id},this)">启动环境</button>` : "",
+          (sc.has_scene && st !== 3) ? `<button class="btn" style="color:var(--red-text)" onclick="stopAgentScene(${ch.id},this)">${st === 20 ? "停机重置" : "停止环境"}</button>` : "",
+          `<button class="btn" onclick="refreshAgentScene(${ch.id},this)">刷新状态</button>`,
+        ].filter(Boolean).join("");
+    const srows = [];
+    srows.push(`<div><span class="status-dot ${sceneDotClass(st, ch.platform_solved)}">${esc(arClosed && !ch.platform_solved ? "已结束" : (ch.platform_solved && arClosed ? "已解出" : sc.label))}</span> · Flag <b>${sc.current_user_solved}/${sc.total_flag_num}</b> · 全网 <b>${sc.all_user_solved}</b> 解${!arClosed && ch.platform_solved && st === 1 ? ` · <span style="color:var(--amber-text)">已解出，建议停机释放槽位</span>` : ""}</div>`);
+    srows.push(`<div style="color:var(--dim)">Question ID: <a href="javascript:void(0)" title="点击复制" onclick="copyText('${esc(sc.question_id)}')">${esc(sc.question_id)}</a></div>`);
+    if (arClosed) {
+      srows.push(`<div style="color:var(--dim)">动态靶场比赛已于 16:00 结束，题目数据已只读归档保留。</div>`);
+    } else if (st === 1 && sc.addresses && sc.addresses.length) {
+      for (const a of sc.addresses) {
+        const s = fmtSceneAddr(a);
+        const isHttp = /^https?:\/\//i.test(s);
+        srows.push(`<div class="d-addr-item"><span><b>${esc((a.protocol || "tcp").toUpperCase())}</b> ${esc(s)}</span><span style="display:flex;gap:6px">${isHttp ? `<a class="btn-link accent" href="${esc(s)}" target="_blank" rel="noopener">打开↗</a>` : ""}<button class="btn-link" onclick="copyText('${esc(s)}')">复制</button></span></div>`);
+      }
+    } else if (st === 0 || st === 2) {
+      srows.push(`<div style="color:var(--amber-text)">环境${esc(sc.label)}，后台自动轮询更新，也可点击右上角「刷新状态」…</div>`);
+    } else if (st === 20) {
+      srows.push(`<div style="color:var(--red-text)">场景启动失败（状态 20），请先点击「停机重置」，待状态变为未启动后再重新启动。</div>`);
+    } else {
+      srows.push(`<div style="color:var(--dim)">当前未启动实例，点击右上角「启动环境」即可拉起靶机。</div>`);
+    }
+    $("drawerSceneBody").innerHTML = srows.join("");
+  }
+
+  const reps = ch.reports || [];
+  const rs = ch.report_summary || {};
+  $("drawerReportsBox").style.display = reps.length ? "flex" : "none";
+  if (reps.length) {
+    const sumBits = [`共 ${rs.total} 份`];
+    if (rs.earned_score > 0) sumBits.push(`${rs.is_max_score ? "最高" : "合计"} ${rs.earned_score}pt`);
+    if (rs.pending) sumBits.push(`${rs.pending} 待审`);
+    $("drawerReportsSummary").textContent = sumBits.join(" · ");
+    $("drawerReportsBody").innerHTML = reps.map(r => {
+      const cls = r.status === "passed" ? "sd-ok" : r.status === "pending" ? "sd-warn" : "sd-red";
+      const badge = r.status === "passed" ? `+${r.score}pt ${r.status_label}` : r.status_label;
+      const tags = [r.level, r.vuln_type].filter(Boolean).join(" · ");
+      return `<div class="rep-row">
+        <div class="rep-top">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <span class="status-dot ${cls}">${esc(badge)}</span>
+            ${tags ? `<b style="color:var(--text)">${esc(tags)}</b>` : ""}
+          </div>
+          <span style="font-size:11px;color:var(--dim)">${r.creator ? esc(r.creator) + " · " : ""}${r.time ? fmtFull(r.time) : ""}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.name)}">${esc(r.name)}${r.source_name && r.source_name !== ch.name ? ` (${esc(r.source_name)})` : ""}</div>
+        ${r.comment ? `<div class="rep-comment">裁判意见：${esc(r.comment)}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
+
+  const showFindings = ch.mode === "realworld" || (ch.findings_summary?.total > 0);
+  $("drawerFindingsBox").style.display = showFindings ? "flex" : "none";
+  if (showFindings && !preserveForm) {
+    const orderedSevs = ch.scoring_scale === "level"
+      ? [["l3", "L3"], ["l2", "L2"], ["l1", "L1"], ["high", "高危"], ["medium", "中危"], ["low", "低危"], ["info", "其他/Flag"]]
+      : FINDING_SEVS;
+    $("fNewSev").innerHTML = orderedSevs.map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+    $("fNewOwner").innerHTML = `<option value="">未指派</option>` + state.members.map(m => `<option value="${esc(m.alias)}" ${m.alias === state.me.alias ? "selected" : ""}>${esc(m.alias)}</option>`).join("");
+    renderDrawerFindings();
+  }
+
+  const hasPlat = ch.description || ch.has_attachment;
+  $("drawerPlatBox").style.display = hasPlat ? "flex" : "none";
+  if (hasPlat) {
+    $("drawerPlatDesc").innerHTML = ch.description ? renderMd(ch.description) : "暂无文字描述";
+    $("drawerAttBtn").style.display = ch.has_attachment ? "inline" : "none";
+    if (ch.has_attachment) {
+      $("drawerAttBtn").href = `/api/challenges/${ch.id}/attachment`;
+      $("drawerAttBtn").textContent = `下载附件: ${ch.attachment_name}`;
+    }
+  }
+}
+
+function renderDrawerPicker() {
+  $("dAssigneePicker").innerHTML = state.members.map(m =>
+    `<button class="pick-btn ${state.drawerAssignees.includes(m.alias) ? "on" : ""}" onclick="toggleDAsg('${esc(m.alias)}')">
+      <span class="m-dot on" style="background:${m.color}"></span>${esc(m.alias)}
+    </button>`
+  ).join("");
+}
+window.toggleDAsg = a => {
+  state.drawerDirty = true;
+  state.drawerAssignees = state.drawerAssignees.includes(a) ? state.drawerAssignees.filter(x => x !== a) : [...state.drawerAssignees, a];
+  renderDrawerPicker();
+};
+
+function renderDrawerComments(list) {
+  const human = list.filter(m => !m.is_system).length;
+  $("dCommentCnt").textContent = `${human} 条`;
+  $("dCommentList").innerHTML = list.length ? list.map(m => m.is_system
+    ? `<div class="sys-msg">· ${renderMd(m.content)} <span>${fmtFull(m.created_at)}</span></div>`
+    : `<div style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:11.5px;display:flex;justify-content:space-between;margin-bottom:2px">
+          <b style="color:${state.memberMap[m.sender]?.color || "#a1a1aa"}">${esc(m.sender)}</b>
+          <span style="color:var(--dim)">${fmtFull(m.created_at)}</span>
+        </div>
+        <div class="msg-body" style="font-size:12.5px">${renderMd(m.content)}</div>
+        ${renderAtts(m.attachments)}
+      </div>`
+  ).join("") : `<div style="font-size:12px;color:var(--dim)">暂无讨论</div>`;
+  $("dCommentList").scrollTop = $("dCommentList").scrollHeight;
+}
+function renderDrawerPending() {
+  $("dPendingAtts").innerHTML = state.drawerAtts.map((a, i) =>
+    `<span class="p-att">${a.is_image && a.url ? `<img src="${esc(a.url)}">` : ""}${esc(a.name)}${a._up ? "" : ` <span style="cursor:pointer" onclick="state.drawerAtts.splice(${i},1);renderDrawerPending()">×</span>`}</span>`
+  ).join("");
+}
+
+/* Chat */
+function renderAtts(atts) {
+  if (!atts.length) return "";
+  return `<div class="att-list">` + atts.map(a => a.is_image
+    ? `<img class="att-img" src="${esc(a.url)}" alt="${esc(a.name)}" onclick="openLightbox('${esc(a.url)}','${esc(a.name)}')">`
+    : `<a class="att-file" href="${esc(a.url)}?download=1" download="${esc(a.name)}">${esc(a.name)} (${fmtSize(a.size)})</a>`
+  ).join("") + `</div>`;
+}
+
+function renderPins() {
+  const pins = state.pinned[state.currentChannel] || [];
+  $("pinCnt").textContent = pins.length;
+  if (!pins.length) { $("pinnedBar").classList.remove("open"); $("pinnedBar").innerHTML = ""; return; }
+  $("pinnedBar").innerHTML = pins.map(p => `<div class="pin-row" onclick="jumpMsg(${p.id})">
+    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.sender)}</b>: ${esc(p.content.slice(0,90) || "[附件]")}</span>
+    <button class="btn-link" onclick="event.stopPropagation();togglePin(${p.id},false)">取消</button>
+  </div>`).join("");
+}
+
+function renderMessages(keepPos = false) {
+  const el = $("msgList"), ph = el.scrollHeight, pt = el.scrollTop;
+  const atBot = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+  const msgs = state.messages[state.currentChannel] || [], me = state.me.alias;
+  let html = msgs.length >= 80 ? `<div style="text-align:center;margin-bottom:6px"><button class="btn-link" onclick="loadOlder()">加载更早消息</button></div>` : "";
+  let prev = null;
+  for (const m of msgs) {
+    if (m.is_system) {
+      html += `<div class="sys-msg ${m.challenge_id ? "clickable" : ""}" id="msg-${m.id}" ${m.challenge_id ? `onclick="openDrawer(${m.challenge_id})"` : ""}>· ${renderMd(m.content)} <span>${fmtTime(m.created_at)}</span></div>`;
+      prev = null; continue;
+    }
+    const grouped = prev && !prev.is_system && prev.sender === m.sender && m.created_at - prev.created_at < 180 && !m.reply_preview && !m.challenge_ref;
+    const mem = state.memberMap[m.sender] || { color: "#a1a1aa", group: "" };
+    const hitMe = m.content.includes("@" + me) || m.content.includes("@all");
+    const canDel = m.sender === me || state.me.role === "admin";
+    html += `<div class="msg-row ${grouped ? "grouped" : ""} ${hitMe ? "mention-me" : ""}" id="msg-${m.id}">
+      ${grouped ? "" : `<div class="msg-head"><span class="msg-sender" style="color:${mem.color};cursor:pointer" title="点击 @${esc(m.sender)}" onclick="mentionUser('${esc(m.sender)}')">${esc(m.sender)}</span><span class="msg-meta">${esc(mem.group)} ${fmtTime(m.created_at)}${m.pinned ? " · 置顶" : ""}</span></div>`}
+      ${m.challenge_ref ? `<span class="ch-ref" onclick="openDrawer(${m.challenge_ref.id})">[${esc(m.challenge_ref.category)} · ${esc(m.challenge_ref.name)}]</span>` : ""}
+      ${m.reply_preview ? `<div class="reply-quote" onclick="jumpMsg(${m.reply_preview.id})">↩ ${esc(m.reply_preview.sender)}: ${esc(m.reply_preview.content)}</div>` : ""}
+      ${m.content ? `<div class="msg-body">${renderMd(m.content)}</div>` : ""}
+      ${renderAtts(m.attachments)}
+      <div class="msg-ops">
+        <button class="btn-link" onclick="copyMsg(${m.id})">复制</button>
+        <button class="btn-link" onclick="replyMsg(${m.id})">回复</button>
+        <button class="btn-link" onclick="togglePin(${m.id},${!m.pinned})">${m.pinned ? "取消置顶" : "置顶"}</button>
+        ${canDel ? `<button class="btn-link red" onclick="deleteMsg(${m.id})">撤回</button>` : ""}
+      </div>
+    </div>`;
+    prev = m;
+  }
+  el.innerHTML = html || `<div style="text-align:center;color:var(--dim);padding:40px 0">暂无消息</div>`;
+  if (keepPos) el.scrollTop = pt + (el.scrollHeight - ph);
+  else if (atBot) scrollBottom();
+}
+function scrollBottom() { requestAnimationFrame(() => { $("msgList").scrollTop = $("msgList").scrollHeight; }); }
+
+window.jumpMsg = id => {
+  const el = $("msg-" + id);
+  if (!el) return toast("消息不在当前视图内");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+};
+window.selectChannel = async cid => {
+  state.currentChannel = cid; state.unread[cid] = 0;
+  if (state.viewMode === "guide" || state.viewMode === "board") applyViewMode("split");
+  renderChannels();
+  if (!state.messages[cid]) {
+    const d = await api(`/api/messages?channel=${encodeURIComponent(cid)}&limit=80`);
+    state.messages[cid] = d.messages; state.pinned[cid] = d.pinned;
+  }
+  renderPins(); renderMessages(); scrollBottom();
+  $("sidebar").classList.remove("mobile-open");
+};
+window.loadOlder = async () => {
+  const cur = state.messages[state.currentChannel];
+  const d = await api(`/api/messages?channel=${encodeURIComponent(state.currentChannel)}&before=${cur[0].id}&limit=80`);
+  if (!d.messages.length) return toast("已到最早消息");
+  state.messages[state.currentChannel] = [...d.messages, ...cur];
+  renderMessages(true);
+};
+window.copyMsg = id => {
+  const m = (state.messages[state.currentChannel] || []).find(x => x.id === id);
+  if (m) copyText(m.content);
+};
+window.replyMsg = id => {
+  const m = (state.messages[state.currentChannel] || []).find(x => x.id === id);
+  if (!m) return;
+  state.replyTo = { id: m.id, sender: m.sender };
+  $("replyBannerText").textContent = `回复 ${m.sender}: ${(m.content || "[附件]").slice(0, 70)}`;
+  $("replyBanner").classList.add("show"); $("msgInput").focus();
+};
+window.mentionUser = alias => {
+  const inp = $("msgInput");
+  inp.value += (inp.value && !inp.value.endsWith(" ") ? " " : "") + `@${alias} `;
+  inp.focus();
+};
+const clearReply = () => { state.replyTo = null; $("replyBanner").classList.remove("show"); };
+window.togglePin = (id, pinned) => api(`/api/messages/${id}/pin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pinned }) }).catch(e => toast(e.message, "err"));
+window.deleteMsg = id => { if (confirm("确定撤回？")) api(`/api/messages/${id}`, { method: "DELETE" }).catch(e => toast(e.message, "err")); };
+
+/* Clipboard & File Upload */
+function extractClipboardFiles(cd) {
+  const out = [], seen = new Set();
+  const add = (f, mime) => {
+    const type = f.type || mime || "application/octet-stream";
+    const ext = type === "image/jpeg" ? ".jpg" : type === "image/webp" ? ".webp" : type === "image/gif" ? ".gif" : ".png";
+    const name = (f.name && f.name !== "image.png" && f.name !== "blob") ? f.name : (type.startsWith("image/") ? `screenshot-${Date.now()}${ext}` : `file-${Date.now()}.bin`);
+    const key = `${f.size}:${type}:${f.name}`;
+    if (!seen.has(key)) { seen.add(key); out.push({ file: f, name, type, bufPromise: f.arrayBuffer() }); }
+  };
+  for (const item of cd.items || []) {
+    if (item.kind === "file" || item.type.startsWith("image/")) {
+      const f = item.getAsFile();
+      if (f) add(f, item.type);
+    }
+  }
+  for (const f of cd.files || []) add(f, f.type);
+  return out;
+}
+
+async function uploadEntries(entries, target = "chat") {
+  const list = target === "drawer" ? state.drawerAtts : state.pendingAtts;
+  const draw = target === "drawer" ? renderDrawerPending : renderPending;
+  for (const e of entries) {
+    const tmpId = "up-" + Math.random().toString(36).slice(2);
+    const isImg = e.type.startsWith("image/");
+    const preview = isImg ? URL.createObjectURL(e.file) : "";
+    list.push({ id: tmpId, name: e.name + " (上传中…)", is_image: isImg, url: preview, _up: true });
+    draw();
+    try {
+      const buf = await e.bufPromise;
+      const r = await fetch(`/api/upload?channel=${encodeURIComponent(state.currentChannel)}`, {
+        method: "POST",
+        headers: { "Content-Type": e.type, "X-Filename": encodeURIComponent(e.name) },
+        body: new Uint8Array(buf),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+      list[list.findIndex(x => x.id === tmpId)] = data.attachment;
+      draw();
+      toast(isImg ? `截图已就绪 (${fmtSize(buf.byteLength)})，按 Enter 发送` : `已上传 ${e.name}`, "ok");
+      (target === "drawer" ? $("dCommentInput") : $("msgInput")).focus();
+    } catch (err) {
+      list.splice(list.findIndex(x => x.id === tmpId), 1);
+      draw();
+      toast("上传失败: " + err.message, "err");
+    } finally {
+      if (preview) setTimeout(() => URL.revokeObjectURL(preview), 4000);
+    }
+  }
+}
+
+function renderPending() {
+  $("pendingAtts").innerHTML = state.pendingAtts.map((a, i) =>
+    `<span class="p-att">${a.is_image && a.url ? `<img src="${esc(a.url)}">` : ""}${esc(a.name)}${a._up ? "" : ` <span style="cursor:pointer" onclick="state.pendingAtts.splice(${i},1);renderPending()">×</span>`}</span>`
+  ).join("");
+}
+
+async function sendMsg() {
+  const inp = $("msgInput"), content = inp.value;
+  if (state.pendingAtts.some(a => a._up)) return toast("附件上传中…");
+  if (!content.trim() && !state.pendingAtts.length) return;
+  const payload = { channel_id: state.currentChannel, content, reply_to: state.replyTo?.id || null, attachment_ids: state.pendingAtts.map(a => a.id) };
+  inp.value = ""; inp.style.height = "auto"; clearReply(); state.pendingAtts = []; renderPending();
+  try { await api("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); }
+  catch (e) { toast(e.message, "err"); inp.value = content; }
+}
+
+async function sendDrawerComment() {
+  const inp = $("dCommentInput"), content = inp.value;
+  if (state.drawerAtts.some(a => a._up) || (!content.trim() && !state.drawerAtts.length)) return;
+  const ch = state.challenges.find(x => x.id === state.drawerChId);
+  const cid = ch.category === "6G-基站" ? "pre6g-bs" : ch.category.includes("核心网") ? "pre6g-core" : (ch.track === "bb-net" || ch.track === "bb-gen") ? "net-gen" : "ai-uav";
+  const payload = { channel_id: cid, content, challenge_id: state.drawerChId, attachment_ids: state.drawerAtts.map(a => a.id) };
+  inp.value = ""; state.drawerAtts = []; renderDrawerPending();
+  await api("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  renderDrawerComments((await api(`/api/messages?challenge_id=${state.drawerChId}&limit=100`)).messages);
+}
+
+/* Login Modal */
+window.openContestModal = () => {
+  openModal("modalContest");
+  $("loginErr").style.display = $("tokenErr").style.display = $("agentTokenErr").style.display = "none";
+  if (!$("loginUser").value) $("loginUser").value = state.sync.default_username || "";
+  $("pwdHint").textContent = state.sync.has_default_password ? "(已预置默认密码，可留空)" : "";
+  $("loginCode").value = "";
+  const ar = state.sync.agent_range || {};
+  $("agentTokenStatus").innerHTML = ar.has_token
+    ? `当前已配置：<b>${esc(ar.token_masked)}</b> · 接口 <code>${esc(ar.base_url || "")}</code>${ar.stats?.total ? ` · 已同步 ${ar.stats.total} 题` : ""}`
+    : `尚未配置 Agent Token（接口：<code>${esc(ar.base_url || "http://172.29.110.202:80/api/ct/agent/ai_race/race")}</code>）`;
+  $("agentTokenInput").value = "";
+  loadKaptcha();
+};
+window.switchLoginTab = tab => {
+  state.loginTab = tab;
+  document.querySelectorAll("#modalContest [data-ltab]").forEach(b => b.classList.toggle("active", b.dataset.ltab === tab));
+  $("loginTabKaptcha").style.display = tab === "kaptcha" ? "flex" : "none";
+  $("loginTabToken").style.display = tab === "token" ? "flex" : "none";
+  $("loginTabAgent").style.display = tab === "agent" ? "flex" : "none";
+};
+async function loadKaptcha() {
+  const r = await fetch(`/api/contest/kaptcha?t=${Date.now()}`);
+  state.kaptchaId = r.headers.get("X-Kaptcha-Id");
+  const img = $("kaptchaImg");
+  if (img.dataset.u) URL.revokeObjectURL(img.dataset.u);
+  img.dataset.u = img.src = URL.createObjectURL(await r.blob());
+}
+
+window.openModal = id => $(id).classList.add("open");
+window.closeModal = id => $(id).classList.remove("open");
+window.openLightbox = (url, name) => {
+  $("lightboxImg").src = url; $("lightboxDownload").href = url + "?download=1"; $("lightboxDownload").download = name;
+  $("lightbox").classList.add("open");
+};
+window.closeLightbox = () => $("lightbox").classList.remove("open");
+
+/* SSE */
+function connectSSE() {
+  const es = new EventSource("/api/events");
+  es.onopen = () => $("sseDot").classList.remove("off");
+  es.onerror = () => $("sseDot").classList.add("off");
+  es.addEventListener("presence", e => { state.online = new Set(JSON.parse(e.data).online); renderMembers(); });
+  es.addEventListener("message", e => {
+    const m = JSON.parse(e.data), cid = m.channel_id;
+    if (state.messages[cid] && !state.messages[cid].some(x => x.id === m.id)) state.messages[cid].push(m);
+    if (cid === state.currentChannel) renderMessages();
+    else if (!m.is_system) { state.unread[cid] = (state.unread[cid] || 0) + 1; renderChannels(); }
+    if (state.drawerChId && m.challenge_id === state.drawerChId) api(`/api/messages?challenge_id=${state.drawerChId}&limit=100`).then(d => renderDrawerComments(d.messages));
+    if (!m.is_system && m.sender !== state.me.alias) beep();
+  });
+  es.addEventListener("message_updated", e => {
+    const m = JSON.parse(e.data), list = state.messages[m.channel_id];
+    if (list) { const i = list.findIndex(x => x.id === m.id); if (i >= 0) list[i] = m; }
+    const pins = state.pinned[m.channel_id] || [], pi = pins.findIndex(x => x.id === m.id);
+    if (m.pinned) { if (pi >= 0) pins[pi] = m; else pins.unshift(m); } else if (pi >= 0) pins.splice(pi, 1);
+    state.pinned[m.channel_id] = pins;
+    if (m.channel_id === state.currentChannel) { renderPins(); renderMessages(true); }
+  });
+  es.addEventListener("message_deleted", e => {
+    const d = JSON.parse(e.data);
+    if (state.messages[d.channel_id]) state.messages[d.channel_id] = state.messages[d.channel_id].filter(x => x.id !== d.id);
+    if (state.pinned[d.channel_id]) state.pinned[d.channel_id] = state.pinned[d.channel_id].filter(x => x.id !== d.id);
+    if (d.channel_id === state.currentChannel) { renderPins(); renderMessages(true); }
+  });
+  es.addEventListener("channel_created", e => { state.channels.push(JSON.parse(e.data)); renderChannels(); });
+  es.addEventListener("channel_updated", e => { const c = JSON.parse(e.data), i = state.channels.findIndex(x => x.id === c.id); if (i >= 0) Object.assign(state.channels[i], c); renderChannels(); });
+  es.addEventListener("challenge_updated", e => upsertChallenge(JSON.parse(e.data)));
+  es.addEventListener("finding_updated", e => {
+    const d = JSON.parse(e.data);
+    if (state.drawerChId && d.challenge_id === state.drawerChId) loadDrawerFindings(state.drawerChId);
+  });
+  es.addEventListener("finding_deleted", e => {
+    const d = JSON.parse(e.data);
+    if (state.drawerChId && d.challenge_id === state.drawerChId) loadDrawerFindings(state.drawerChId);
+  });
+  es.addEventListener("challenge_deleted", e => {
+    const id = JSON.parse(e.data).id;
+    state.challenges = state.challenges.filter(x => x.id !== id);
+    if (state.drawerChId === id) { state.drawerChId = null; $("drawerBackdrop").classList.remove("open"); }
+    renderMembers(); renderBoard();
+  });
+  es.addEventListener("challenges_synced", e => {
+    const d = JSON.parse(e.data);
+    state.challenges = d.challenges; state.sync = d.sync;
+    renderSync(); renderMembers(); renderBoard(); renderGuide();
+    if (state.drawerChId) {
+      const cur = state.challenges.find(x => x.id === state.drawerChId);
+      if (cur) fillDrawer(cur, state.drawerDirty);
+    }
+  });
+  es.addEventListener("sync_status", e => { state.sync = JSON.parse(e.data); renderSync(); renderSceneBar(); });
+  es.addEventListener("typing", e => {
+    const d = JSON.parse(e.data);
+    if (d.channel_id === state.currentChannel && d.sender !== state.me.alias) { state.typingMap[d.sender] = Date.now() + 3000; renderTyping(); }
+  });
+}
+function renderTyping() {
+  const active = Object.entries(state.typingMap).filter(([, t]) => t > Date.now()).map(([k]) => k);
+  $("typingBar").textContent = active.length ? `${active.join("、")} 正在输入…` : "";
+}
+setInterval(renderTyping, 1200);
+setInterval(renderBookingBar, 30000);
+
+function bindEvents() {
+  $("btnMenu").onclick = () => {
+    if (window.innerWidth <= 680) $("sidebar").classList.toggle("mobile-open");
+    else $("sidebar").classList.toggle("collapsed");
+  };
+  $("btnTheme").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); };
+  $("btnSound").onclick = () => { state.sound = !state.sound; applySound(); };
+  $("btnCopyUrl").onclick = () => copyText(location.origin + "/");
+  document.querySelectorAll("#viewTabs .nav-btn[data-mode]").forEach(b => b.onclick = () => applyViewMode(b.dataset.mode));
+
+  $("btnOpenLogin").onclick = openContestModal;
+  $("kaptchaImg").onclick = loadKaptcha;
+  $("loginCode").onkeydown = e => { if (e.key === "Enter") $("btnSubmitContestAuth").click(); };
+  $("btnSubmitContestAuth").onclick = async () => {
+    const btn = $("btnSubmitContestAuth"); btn.disabled = true;
+    try {
+      const res = state.loginTab === "kaptcha"
+        ? await api("/api/contest/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kaptcha_id: state.kaptchaId, username: $("loginUser").value, password: $("loginPass").value, verify_code: $("loginCode").value }) })
+        : state.loginTab === "token"
+        ? await api("/api/contest/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: $("tokenInput").value }) })
+        : await api("/api/agent-range/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: $("agentTokenInput").value }) });
+      state.challenges = res.challenges; state.sync = res.sync;
+      renderSync(); renderMembers(); renderBoard(); renderGuide(); closeModal("modalContest");
+      toast(`同步成功：共 ${res.summary.fetched} 题`, "ok");
+    } catch (e) {
+      const el = state.loginTab === "kaptcha" ? $("loginErr") : (state.loginTab === "token" ? $("tokenErr") : $("agentTokenErr"));
+      el.style.display = "block"; el.textContent = e.message;
+      if (state.loginTab === "kaptcha") { loadKaptcha(); $("loginCode").value = ""; }
+    } finally { btn.disabled = false; }
+  };
+
+  $("btnSyncAgent").onclick = async () => {
+    const btn = $("btnSyncAgent"); btn.disabled = true; btn.textContent = "刷新中…";
+    try {
+      const res = await api("/api/agent-range/sync", { method: "POST" });
+      state.challenges = res.challenges; state.sync = res.sync;
+      renderSync(); renderMembers(); renderBoard(); renderGuide();
+      toast(`动态靶场已刷新：${res.summary.fetched} 题（已解 ${res.summary.solved} / 运行 ${res.summary.running}）`, "ok");
+    } catch (e) { toast(e.message, "err"); }
+    finally { btn.disabled = false; btn.textContent = "刷新靶场"; }
+  };
+  $("agentSort").onchange = e => { state.agentSort = e.target.value; renderBoard(); };
+  $("btnSubmitAgentFlag").onclick = () => state.drawerChId && submitAgentFlag(state.drawerChId, $("btnSubmitAgentFlag"));
+
+  $("btnSyncNow").onclick = async () => {
+    const btn = $("btnSyncNow"); btn.disabled = true; btn.textContent = "同步中…";
+    try {
+      const res = await api("/api/contest/sync", { method: "POST" });
+      state.challenges = res.challenges; state.sync = res.sync;
+      renderSync(); renderMembers(); renderBoard(); renderGuide();
+      toast(`已同步 ${res.summary.fetched} 题`, "ok");
+    } catch (e) {
+      toast(e.message, "err");
+      if (!state.sync.connected || e.message.includes("登录")) openContestModal();
+    }
+    finally { btn.disabled = false; btn.textContent = "同步"; }
+  };
+
+  $("filterMode").onchange = e => { state.filterMode = e.target.value; renderBoard(); };
+  $("filterCategory").onchange = e => { state.filterCat = e.target.value; renderBoard(); };
+  $("filterStatus").onchange = e => { state.filterStatus = e.target.value; renderBoard(); };
+  $("filterAssignee").onchange = e => { state.filterAssignee = e.target.value; renderMembers(); renderBoard(); };
+  $("filterQuery").oninput = e => { state.filterQuery = e.target.value; renderBoard(); };
+
+  $("btnAddChallenge").onclick = () => {
+    $("addChName").value = $("addChTarget").value = $("addChNote").value = "";
+    $("addChMode").value = ["bb-net", "bb-gen", "bb-iov", "bb-uav"].includes($("addChTrack").value) ? "realworld" : "ctf";
+    openModal("modalAddCh"); $("addChName").focus();
+  };
+  $("addChTrack").onchange = e => {
+    $("addChMode").value = ["bb-net", "bb-gen", "bb-iov", "bb-uav"].includes(e.target.value) ? "realworld" : "ctf";
+  };
+  $("btnSaveNewCh").onclick = async () => {
+    try {
+      const res = await api("/api/challenges", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: $("addChName").value, mode: $("addChMode").value, track: $("addChTrack").value, category: $("addChCat").value, target_info: $("addChTarget").value, note: $("addChNote").value, assignees: $("addChClaimMe").checked ? [state.me.alias] : [] }),
+      });
+      upsertChallenge(res.challenge); closeModal("modalAddCh"); toast("已创建", "ok");
+    } catch (e) { toast(e.message, "err"); }
+  };
+
+  const addFinding = async () => {
+    if (!state.drawerChId) return;
+    const title = $("fNewTitle").value.trim();
+    if (!title) return toast("请输入漏洞标题或位置", "err");
+    const btn = $("btnAddFinding"); btn.disabled = true;
+    try {
+      const res = await api(`/api/challenges/${state.drawerChId}/findings`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, severity: $("fNewSev").value, owner: $("fNewOwner").value, detail: $("fNewDetail").value }),
+      });
+      $("fNewTitle").value = ""; $("fNewDetail").value = "";
+      if (res.challenge) upsertChallenge(res.challenge);
+      loadDrawerFindings(state.drawerChId);
+      toast("已登记漏洞线索", "ok");
+    } catch (e) { toast(e.message, "err"); }
+    finally { btn.disabled = false; }
+  };
+  $("btnAddFinding").onclick = addFinding;
+  $("fNewTitle").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addFinding(); } };
+
+  const closeDrawer = () => { state.drawerChId = null; state.drawerDirty = false; $("drawerBackdrop").classList.remove("open"); };
+  $("btnCloseDrawer").onclick = $("drawerBackdrop").onclick = closeDrawer;
+  $("dMode").onchange = e => {
+    state.drawerDirty = true;
+    syncDrawerStatusOptions(e.target.value, $("dStatus").value);
+    const show = e.target.value === "realworld" || (state.drawerFindings?.length > 0);
+    $("drawerFindingsBox").style.display = show ? "flex" : "none";
+    if (show && state.drawerChId) loadDrawerFindings(state.drawerChId);
+  };
+  ["dStatus", "dCategory", "dTarget", "dNote", "dFlag"].forEach(id => $(id).addEventListener("input", () => {
+    state.drawerDirty = true;
+    if (id === "dTarget") syncOpenTargetBtn();
+  }));
+  $("btnCopyFlag").onclick = () => $("dFlag").value && copyText($("dFlag").value);
+  $("btnCopyTarget").onclick = () => $("dTarget").value && copyText($("dTarget").value);
+  const saveDrawer = async () => {
+    const res = await api(`/api/challenges/${state.drawerChId}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: $("dMode").value, team_status: $("dStatus").value, category: $("dCategory").value, assignees: state.drawerAssignees, target_info: $("dTarget").value, note: $("dNote").value, flag: $("dFlag").value }),
+    });
+    state.drawerDirty = false;
+    upsertChallenge(res.challenge); toast("已保存", "ok");
+  };
+  $("btnSaveDrawer").onclick = saveDrawer;
+  $("btnDeleteCh").onclick = () => { if (confirm("删除题目？")) api(`/api/challenges/${state.drawerChId}`, { method: "DELETE" }); };
+  $("btnSendDComment").onclick = sendDrawerComment;
+  $("dCommentInput").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendDrawerComment(); } };
+  $("btnDPickFile").onclick = () => $("dFileInput").click();
+  $("dFileInput").onchange = e => { uploadEntries([...e.target.files].map(f => ({ file: f, name: f.name, type: f.type || "application/octet-stream", bufPromise: f.arrayBuffer() })), "drawer"); e.target.value = ""; };
+
+  $("btnNewChannel").onclick = () => { $("newChName").value = $("newChTopic").value = ""; openModal("modalNewCh"); $("newChName").focus(); };
+  $("btnCreateChannel").onclick = async () => {
+    const res = await api("/api/channels", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: $("newChName").value, topic: $("newChTopic").value }) });
+    closeModal("modalNewCh"); selectChannel(res.channel.id);
+  };
+  $("curChTopic").onclick = () => {
+    const val = prompt("修改频道公告：", state.channels.find(c => c.id === state.currentChannel)?.topic || "");
+    if (val !== null) api(`/api/channels/${encodeURIComponent(state.currentChannel)}/topic`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: val }) });
+  };
+  $("btnTogglePins").onclick = () => $("pinnedBar").classList.toggle("open");
+
+  $("btnCancelReply").onclick = clearReply;
+  $("btnSend").onclick = sendMsg;
+  $("btnPickFile").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = e => { uploadEntries([...e.target.files].map(f => ({ file: f, name: f.name, type: f.type || "application/octet-stream", bufPromise: f.arrayBuffer() })), "chat"); e.target.value = ""; };
+  $("btnInsertCode").onclick = () => {
+    const inp = $("msgInput"), p = inp.selectionStart;
+    inp.value = inp.value.slice(0, p) + "```\n\n```" + inp.value.slice(p);
+    inp.focus(); inp.selectionStart = inp.selectionEnd = p + 4;
+  };
+  $("msgInput").oninput = e => {
+    e.target.style.height = "auto"; e.target.style.height = Math.min(140, e.target.scrollHeight) + "px";
+    if (Date.now() - state.lastTypingSent > 2000) {
+      state.lastTypingSent = Date.now();
+      fetch("/api/typing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ channel_id: state.currentChannel }) });
+    }
+  };
+  $("msgInput").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); } };
+
+  document.addEventListener("paste", e => {
+    const entries = extractClipboardFiles(e.clipboardData);
+    if (!entries.length) return;
+    e.preventDefault();
+    if ($("drawerBackdrop").classList.contains("open") && state.drawerChId) uploadEntries(entries, "drawer");
+    else {
+      if (state.viewMode === "board" || state.viewMode === "guide") applyViewMode("split");
+      uploadEntries(entries, "chat");
+    }
+  });
+
+  const cp = $("chatPane");
+  cp.ondragover = e => { e.preventDefault(); cp.classList.add("drag-over"); };
+  cp.ondragleave = e => { if (!cp.contains(e.relatedTarget)) cp.classList.remove("drag-over"); };
+  cp.ondrop = e => {
+    e.preventDefault(); cp.classList.remove("drag-over");
+    uploadEntries([...e.dataTransfer.files].map(f => ({ file: f, name: f.name, type: f.type || "application/octet-stream", bufPromise: f.arrayBuffer() })), "chat");
+  };
+
+  $("btnOpenSearch").onclick = () => { openModal("modalSearch"); $("searchInput").focus(); };
+  const doSearch = async () => {
+    const d = await api(`/api/search?q=${encodeURIComponent($("searchInput").value)}`);
+    $("searchResults").innerHTML = d.results.length ? d.results.map(m => `
+      <div style="padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="closeModal('modalSearch');selectChannel('${esc(m.channel_id)}').then(()=>setTimeout(()=>jumpMsg(${m.id}),180))">
+        <div style="font-size:11.5px;color:var(--dim)"><b>${esc(m.sender)}</b> · #${esc(m.channel_id)} · ${fmtFull(m.created_at)}</div>
+        <div style="font-size:12.5px">${esc(m.content.slice(0,200))}</div>
+      </div>`).join("") : `<div style="color:var(--dim);text-align:center;padding:16px">无结果</div>`;
+  };
+  $("btnDoSearch").onclick = doSearch;
+  $("searchInput").onkeydown = e => { if (e.key === "Enter") doSearch(); };
+
+  document.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openModal("modalSearch"); $("searchInput").focus(); }
+    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && state.drawerChId) { e.preventDefault(); saveDrawer(); }
+    else if (e.key === "Escape") { closeLightbox(); ["modalContest","modalAddCh","modalNewCh","modalSearch"].forEach(closeModal); closeDrawer(); clearReply(); }
+  });
+}
+
+async function init() {
+  applyTheme(); applySound(); applyViewMode(state.viewMode); bindEvents();
+  const boot = await api("/api/bootstrap");
+  state.me = boot.me; state.members = boot.members;
+  state.memberMap = Object.fromEntries(boot.members.map(m => [m.alias, m]));
+  state.online = new Set(boot.online); state.channels = boot.channels;
+  state.challenges = boot.challenges; state.sync = boot.sync; state.guide = boot.guide;
+  const pill = $("mePill");
+  pill.className = "me-pill" + (state.me.role === "admin" ? "" : " view");
+  pill.innerHTML = `<span class="m-dot on" style="background:${state.me.color}"></span><b>${esc(state.me.alias)}</b><span>${esc(state.me.group)}</span>`;
+  renderSync(); renderChannels(); renderMembers(); renderBoard(); renderGuide();
+  await selectChannel("general");
+  connectSSE();
+}
+init();
+</script>
+</body>
+</html>
